@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorting Algorithm Visualizer</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --panel: #ffffff;
+      --card: #f5f7fa;
+
+      --accent: #111;
+      --accent2: #333;
+
+      --text: #1a202c;
+      --muted: #6b7280;
+
+      --bar-default: #8b5cf6;
+      --bar-compare: #c4b5fd;
+      --bar-sorted: #4c1d95;
+      --bar-pivot: #7c3aed;
+      --bar-min: #7c3aed;
+
+      --grade-a: #059669;
+      --grade-b: #2563eb;
+      --grade-c: #d97706;
+      --grade-d: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .top-section {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      height: fit-content;
+    }
+
+    .sidebar h2 {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .algo-btn {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      background: var(--card);
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .algo-btn:hover {
+      background: #f0f1fe;
+      border-color: #c7c9ff;
+    }
+
+    .algo-btn.active {
+      background: var(--accent);
+      color: white;
+      font-weight: bold;
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+
+    .input-panel {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-panel h2 {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-bottom: 0;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls {
+      background: transparent;
+      border-radius: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      border: none;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speed-control span {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .speed-control input {
+      width: 90px;
+      cursor: pointer;
+    }
+
+    .student-count-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .student-count-group label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .student-count-group input {
+      width: 70px;
+      background: var(--card);
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+
+    .student-count-group input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* === [แก้ไข] เปลี่ยนจาก input[type="text"] เป็น textarea === */
+    textarea#arr-input {
+      background: var(--card);
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      font-size: 0.8rem;
+      width: 100%;
+      height: 70px;
+      resize: vertical;
+      transition: all 0.2s ease;
+    }
+
+    textarea#arr-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* === [เพิ่มใหม่] hint text ใต้ input === */
+    .input-hint {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ctrl-group label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn:hover {
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ===== ปุ่มทั้งหมด ===== */
+.btn {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+/* hover */
+.btn:hover {
+  background: #f3f3f3;
+}
+
+/* START (ปุ่มหลัก) */
+.btn-start {
+  background: #111;
+  color: #fff;
+  border: none;
+}
+
+.btn-start:hover {
+  background: #333;
+}
+
+/* ปุ่มอื่น = ขาวดำหมด */
+.btn-pause,
+.btn-step,
+.btn-reset,
+.btn-random {
+  background: #fff;
+  color: #111;
+  border: 1px solid #ddd;
+}
+
+    .status-bar {
+
+      background: #111;
+
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: none;
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    .step-badge {
+      background: rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+
+    #status-msg {
+      color: white;
+    }
+
+    #canvas-wrap {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 6px 4px 0;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: flex;
+    }
+
+    /* === [เพิ่มใหม่] Grade legend === */
+    .grade-legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      padding: 4px 4px 0;
+    }
+
+    .grade-tag {
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-weight: bold;
+      font-size: 0.7rem;
+      color: white;
+    }
+
+    .grade-tag.A {
+      background: var(--grade-a);
+    }
+
+    .grade-tag.B {
+      background: var(--grade-b);
+    }
+
+    .grade-tag.C {
+      background: var(--grade-c);
+    }
+
+    .grade-tag.D {
+      background: var(--grade-d);
+    }
+
+    .history-panel {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .history-panel h2 {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .history-panel h2 span {
+      color: var(--accent);
+    }
+
+    #hist-body {
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .hist-row {
+      display: grid;
+      grid-template-columns: 40px auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 4px;
+      border-bottom: 1px solid #eee;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .hist-row.latest {
+      color: var(--text);
+    }
+
+    .hist-row .idx {
+      color: #999;
+      font-size: 0.72rem;
+    }
+
+    .hist-boxes {
+      display: flex;
+      gap: 3px;
+      flex-wrap: nowrap;
+    }
+
+    /* === [แก้ไข] hbox ขยายนิดนึงรองรับชื่อ + คะแนน + เกรด === */
+    .hbox {
+      min-width: 38px;
+      padding: 2px 4px;
+      height: 38px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: bold;
+      color: #333;
+      background: #fff;
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    .hbox.active {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+
+    .hbox.sorted-box {
+      background: #eee;
+      color: #555;
+      border-color: #bbb;
+    }
+
+    /* === [เพิ่มใหม่] grade dot ใน hbox === */
+    .hbox .grade-dot {
+      font-size: 0.6rem;
+      font-weight: 900;
+      opacity: 0.8;
+    }
+
+    .hist-msg {
+      color: inherit;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #hist-body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #hist-body::-webkit-scrollbar-thumb {
+      background: #ccc;
+      border-radius: 2px;
+    }
+
+    /* === [เพิ่มใหม่] Result table แสดงผลสุดท้าย === */
+    .result-panel {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: none;
+      /* ซ่อนไว้ก่อน แสดงเมื่อเรียงเสร็จ */
+    }
+
+    .result-panel h2 {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .result-table th {
+      background: var(--accent);
+      color: white;
+      padding: 8px 12px;
+      text-align: left;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .result-table td {
+      padding: 6px 12px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .result-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .result-table .rank {
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+
+    /* === [เพิ่มใหม่] grade badge ใน result table === */
+    .g-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-weight: bold;
+      font-size: 0.75rem;
+      color: white;
+    }
+
+    .g-badge.A {
+      background: var(--grade-a);
+    }
+
+    .g-badge.B {
+      background: var(--grade-b);
+    }
+
+    .g-badge.C {
+      background: var(--grade-c);
+    }
+
+    .g-badge.D {
+      background: var(--grade-d);
+    }
+
+    /* score bar ใน table */
+    .score-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Sorting Visualizer</h1>
+
+  <div class="layout">
+
+    <div class="top-section">
+      <div class="sidebar">
+        <h2>ALGORITHMS</h2>
+        <div id="algo-list"></div>
+      </div>
+
+      <div class="input-panel">
+        <h2>STUDENT INPUT (Name:Score)</h2>
+        <textarea id="arr-input">Alice:85,Bob:72,Carol:85,Dave:60,Eve:91,Frank:72,Grace:78,Hank:55</textarea>
+        <div class="input-hint">รูปแบบ: ชื่อ:คะแนน, ชื่อ:คะแนน, ... (คะแนนเท่ากัน → เรียงตามชื่อ A-Z)</div>
+
+        <!-- Controls -->
+        <div class="controls">
+          <div class="speed-control">
+            <span>SPEED</span>
+            <span style="font-size:0.7rem;color:var(--muted)">ช้า</span>
+            <input type="range" id="speed-slider" min="1" max="5" value="3" />
+            <span style="font-size:0.7rem;color:var(--muted)">เร็ว</span>
+          </div>
+          <button class="btn btn-start" onclick="startAuto()">▶ START</button>
+          <button class="btn btn-pause" onclick="togglePause()">⏸ PAUSE</button>
+          <button class="btn btn-step" onclick="stepOnce()">⏭ STEP</button>
+          <button class="btn btn-reset" onclick="resetAll()">↺ RESET</button>
+          <div class="student-count-group">
+            <label>นักเรียน</label>
+            <input type="number" id="student-count" value="8" min="2" max="10" />
+          </div>
+          <button class="btn btn-random" onclick="randomArray()">⚄ สุ่ม</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <!-- Status -->
+      <div class="status-bar">
+        <span class="step-badge" id="step-badge">0/0</span>
+        <span id="status-msg">กด START เพื่อเริ่ม หรือ STEP เพื่อเดินทีละขั้น</span>
+      </div>
+
+      <!-- Canvas -->
+      <div id="canvas-wrap">
+        <canvas id="chart" height="300" width="1000"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#555"></i> ปกติ</span>
+          <span><i class="dot" style="background:#aaa"></i> กำลังเปรียบเทียบ</span>
+          <span><i class="dot" style="background:#222"></i> min / pivot / ตัวแทรก</span>
+          <span><i class="dot" style="background:#111"></i> เรียงแล้ว</span>
+        </div>
+        <!-- === [เพิ่มใหม่] Grade legend === -->
+        <div class="grade-legend">
+          <span style="font-size:0.72rem; color:var(--muted); margin-right:4px;">เกรด:</span>
+          <span class="grade-tag A">A ≥ 80</span>
+          <span class="grade-tag B">B ≥ 70</span>
+          <span class="grade-tag C">C ≥ 60</span>
+          <span class="grade-tag D">D &lt; 60</span>
+        </div>
+      </div>
+
+      <!-- Step History -->
+      <div class="history-panel">
+        <h2>STEP HISTORY <span id="hist-count">0 steps</span></h2>
+        <div id="hist-body"></div>
+      </div>
+
+      <!-- === [เพิ่มใหม่] Result table แสดงเมื่อเรียงเสร็จ === -->
+      <div class="result-panel" id="result-panel">
+        <h2>FINAL RESULT — เรียงคะแนนมากไปน้อย</h2>
+        <table class="result-table" id="result-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>NAME</th>
+              <th>SCORE</th>
+              <th>GRADE</th>
+            </tr>
+          </thead>
+          <tbody id="result-body"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    //  ===== ALGORITHMS LIST ===== | รายการอัลกอริทึ้มที่ใช้ได้
+    const ALGOS = [
+      'Selection Sort',          // 1. Selection Sort - หาค่าน้อย แล้วสลับ
+      'Insertion Sort',          // 2. Insertion Sort - แทรกลงในส่วนที่เรียงแล้ว
+      'Bubble Sort',             // 3. Bubble Sort - เปรียบเทียบข้างเคียง แล้วสลับ
+      'Shell Sort',              // 4. Shell Sort - ใช้ gap ลดขนาด เหมือน insertion sort
+      'Merge Sort',              // 5. Merge Sort - แบ่ง แล้วรวม (Divide and Conquer)
+      'Quick Sort'               // 6. Quick Sort - เลือก pivot แล้วแบ่ง partition
+    ];
+
+    //  ===== GLOBAL STATE ===== | ตัวแปร state ส่วนกลาง
+    let currentAlgo = 0;  // ลำดับอัลกอริทึ้มที่เลือก (0-5) | เลขหมายเป็นตัวเลือก algorithm ปัจจุบัน
+    let steps = [];  // เก็บทุก step ที่ generator สร้างขึ้น | array ของ step objects แต่ละ step
+    let stepIndex = 0;  // step ปัจจุบัน (index ใน steps array) | index ปัจจุบันใน steps
+    let autoTimer = null;  // ID ของ timer (setTimeout หรือ requestAnimationFrame) | เก็บ timer ID
+    let paused = false;  // flag ว่า auto-play paused หรือไม่ | true = pause, false = play
+
+    //  [เพิ่มใหม่] STUDENT HELPERS
+    //  getGrade()   → แปลงคะแนนเป็นเกรด A/B/C/D
+    //  cmpStudent() → เปรียบเทียบ student สำหรับเรียงมากไปน้อย
+    //                 ถ้าคะแนนเท่ากัน → เรียงชื่อ A-Z
+    // ===== getGrade() - แปลงคะแนนให้เป็นเกรด ===== | ฟังก์ชันแปลงตัวเลขคะแนนให้เป็นเกรด A+ ถึง F
+    function getGrade(score) {
+      if (score >= 90) return 'A+';       // 90+ → A+ | คะแนนตั้งแต่ 90 ขึ้นไป ได้ A+
+      if (score >= 85) return 'A';         // 85-89 → A | คะแนน 85-89 ได้ A
+      if (score >= 80) return 'A-';        // 80-84 → A- | คะแนน 80-84 ได้ A-
+      if (score >= 75) return 'B+';        // 75-79 → B+ | คะแนน 75-79 ได้ B+
+      if (score >= 71) return 'B';         // 71-74 → B | คะแนน 71-74 ได้ B
+      if (score >= 68) return 'B-';        // 68-70 → B- | คะแนน 68-70 ได้ B-
+      if (score >= 64) return 'C+';        // 64-67 → C+ | คะแนน 64-67 ได้ C+
+      if (score >= 60) return 'C';         // 60-63 → C | คะแนน 60-63 ได้ C
+      if (score >= 57) return 'C-';        // 57-59 → C- | คะแนน 57-59 ได้ C-
+      if (score >= 53) return 'D+';        // 53-56 → D+ | คะแนน 53-56 ได้ D+
+      if (score >= 50) return 'D';         // 50-52 → D | คะแนน 50-52 ได้ D
+      if (score >= 0) return 'F';          // 0-49 → F | คะแนนต่ำกว่า 50 ได้ F (ตก)
+      return 'F';                          // default return F | กรณีเผื่อ (ส่วนใหญ่จะไม่ถึง)
+    }
+    // ===== getGradePoint() - แปลงคะแนนให้เป็น GPA (Grade Point Average) ===== | ฟังก์ชันแปลงคะแนนให้เป็น GPA 0.00-4.00
+    function getGradePoint(score) {
+      if (score >= 90) return 4.00;       // 90+ → 4.00 | GPA สูงสุด
+      if (score >= 85) return 4.00;       // 85-89 → 4.00 | เกรด A
+      if (score >= 80) return 3.67;       // 80-84 → 3.67 | เกรด A-
+      if (score >= 75) return 3.33;       // 75-79 → 3.33 | เกรด B+
+      if (score >= 71) return 3.00;       // 71-74 → 3.00 | เกรด B
+      if (score >= 68) return 2.67;       // 68-70 → 2.67 | เกรด B-
+      if (score >= 64) return 2.33;       // 64-67 → 2.33 | เกรด C+
+      if (score >= 60) return 2.00;       // 60-63 → 2.00 | เกรด C
+      if (score >= 57) return 1.67;       // 57-59 → 1.67 | เกรด C-
+      if (score >= 53) return 1.33;       // 53-56 → 1.33 | เกรด D+
+      if (score >= 50) return 1.00;       // 50-52 → 1.00 | เกรด D
+      return 0.00;                        // < 50 → 0.00 | ตก (F)
+    }
+
+    // ===== cmpStudent() - เปรียบเทียบนักเรียน 2 คน ===== | ฟังก์ชันเปรียบเทียบคะแนน ถ้าเท่ากันให้เรียงชื่อ A-Z
+    // คืนค่า < 0  ถ้า a ควรมาก่อน b  (a มี priority สูงกว่า) | negative = a ควรไป่อน b
+    // คืนค่า > 0  ถ้า b ควรมาก่อน a | positive = b ควรม่าก่อน a
+    // คืนค่า = 0  ถ้าเท่ากันทุกด้าน | zero = เท่ากันหรือชื่อเหมือนกัน
+    function cmpStudent(a, b) {
+      if (b.score !== a.score) return b.score - a.score;   // score มากมาก่อน | คะแนนสูง = มาก่อน (น้อย - มาก = ลบ เมื่อ a > b)
+      return a.name.localeCompare(b.name);                 // score เท่า → ชื่อ A-Z | คะแนนเท่า = เรียงชื่อตามตัวอักษร
+    }
+
+    //  ===== BUILD SIDEBAR - สร้างปุ่ม algorithm ===== | ฟังก์ชันสร้างปุ่มเลือก algorithm ในซ้าย sidebar
+    function buildSidebar() {
+      const list = document.getElementById('algo-list');  // เอา element ที่จะใส่ปุ่ม | select container #algo-list
+      list.innerHTML = '';                                 // ลบปุ่มเก่า | เคลีย์สิ่งที่มีอยู่
+      ALGOS.forEach((name, i) => {                        // วน loop แต่ละ algorithm | loop ตัวเลขชื่อ algorithm ทั้งหมด
+        const btn = document.createElement('button');     // สร้าง element button | create <button>
+        btn.className = 'algo-btn' + (i === currentAlgo ? ' active' : '');  // โปรแกรม select ปุ่มที่ current | ให้ปุ่มที่เลือก active
+        btn.textContent = `${i + 1}  ${name}`;            // ตั้งข้อความปุ่ม เช่น "1  Selection Sort" | เอา i+1 กับชื่อ
+        btn.onclick = () => {                             // ตั้ง event click | เมื่อกดปุ่มจะ run code นี้
+          currentAlgo = i;                                // เนือยต้อง algorithm ที่เลือก | เปลี่ยน currentAlgo เป็นหมายเลขนี้
+          buildSidebar();                                 // วาด sidebar ใหม่ | rebuild sidebar
+          resetAll();                                     // รีเซ็ต visualization | เริ่มใหม่
+        };
+        list.appendChild(btn);                            // เพิ่มปุ่มลงใน list | add button เข้า #algo-list
+      });
+    }
+
+    // 
+    //  INPUT HELPERS
+
+    // ===== getInputArray() - อ่านข้อมูล input และแปลงเป็น array ===== | ฟังก์ชันอ่านข้อมูล "Name:Score" จาก textarea
+    function getInputArray() {
+      return document.getElementById('arr-input').value  // อ่านค่า textarea id="arr-input" | เอาข้อความจาก textarea #arr-input
+        .split(',')                                       // แบ่งด้วย comma "," | แยกแต่ละชุด "Name:Score" โดยใช้ : คั่น
+        .map(s => {
+          const parts = s.trim().split(':');              // ตัด whitespace + แบ่งด้วย ":" | split("Smith:85") → ["Smith","85"]
+          const name = (parts[0] || '').trim();          // ชื่อ = part[0] ตัดช่องว่าง | เอาชื่อ ตัด whitespace ทั้งสองขาง
+          const score = parseInt((parts[1] || '').trim()); // คะแนน = parseInt(part[1]) | เอาคะแนนแล้ว convert เป็นตัวเลข
+          return { name, score };                         // return object | ส่งกลับ {name, score}
+        })
+        .filter(s => s.name.length > 0 && !isNaN(s.score));  // filter เฉพาะ valid entries | เก็บเฉพาะแถว name ไม่ว่างและ score เป็นตัวเลข
+    }
+
+    // ===== getSpeed() - อ่านความเร็วจาก slider ===== | ฟังก์ชันอ่านค่า slider ความเร็ว แล้วแปลงเป็น millisecond
+    function getSpeed() {
+      const v = parseInt(document.getElementById('speed-slider').value);  // อ่าน slider value (1-5) | เอาค่า 1-5 จาก slider
+      return [700, 300, 100, 30, 0][v - 1];  // map: 1→700ms, 2→300ms, 3→100ms, 4→30ms, 5→0ms | แมปตัวเลข 1-5 เป็น delay ระหว่าง step (millisecond)
+    }
+
+    // ===== shouldDrawHistory(speed) - ตรวจสอบว่าควรวาด history row ขึ้น DOM หรือไม่ ===== | ฟังก์ชันปรับ optimize: ไม่วาด ทุก step
+    // เหตุผล: ที่ speed เร็วๆ dom manipulation หนัก → skip row บาง step para | เพื่อ optimize DOM updates
+    function shouldDrawHistory(speed) {
+      if (steps.length > 2000) return stepIndex % 20 === 0;  // ถ้า >2000 steps → วาดทุก 20 steps | วาดแค่ 1 ใน 20
+      if (speed <= 2) return true;                           // speed ช้า → วาด ทุก step | วาด step ทั้งหมด
+      if (speed === 3) return stepIndex % 5 === 0;          // speed normal → วาดทุก 5 steps | 1 ใน 5
+      if (speed === 4) return stepIndex % 15 === 0;         // speed เร็ว → วาดทุก 15 steps | 1 ใน 15
+      return stepIndex % 40 === 0;                           // speed max → วาดทุก 40 steps | 1 ใน 40
+    }
+
+    // ===== randomArray() — สุ่มสร้าง array student ตามจำนวน ===== | ฟังก์ชันสร้าง array student แบบสุ่ม (รองรับ 2-300 คน)
+    function randomArray() {
+      // ===== ชื่อจริงสุ่ม (100 กว่าชื่อ) ===== | array ชื่อหน้า
+      const FIRST = [
+        'Alice', 'Bob', 'Carol', 'Dave', 'Eve', 'Frank', 'Grace', 'Hank',  // ชื่อธรรมดาภาษาอังกฤษ
+        'Ivy', 'Jack', 'Karen', 'Leo', 'Mia', 'Nick', 'Olivia', 'Paul',    // ชื่อธรรมดาภาษาอังกฤษ
+        'Quinn', 'Rose', 'Sam', 'Tina', 'Uma', 'Victor', 'Wendy', 'Xander',
+        'Yara', 'Zack', 'Amy', 'Brian', 'Chloe', 'Dylan', 'Ella', 'Finn',
+        'Gina', 'Hugo', 'Iris', 'Jake', 'Kira', 'Liam', 'Maya', 'Noah',
+        'Opal', 'Pete', 'Rena', 'Sean', 'Thea', 'Ugo', 'Vera', 'Will',
+        'Xena', 'Yuki', 'Zara', 'Ava', 'Ben', 'Cara', 'Dean', 'Elsa',
+        'Fred', 'Gwen', 'Hana', 'Ivan', 'Jade', 'Kyle', 'Luna', 'Mark',
+        'Nora', 'Owen', 'Pam', 'Rex', 'Sara', 'Troy', 'Ursa', 'Vince',
+        'Wade', 'Xia', 'Yale', 'Zoe', 'Adam', 'Bea', 'Cole', 'Dana',
+        'Erik', 'Faye', 'Glen', 'Hope', 'Igor', 'Joan', 'Ken', 'Lisa',
+        'Matt', 'Nina', 'Omar', 'Pia', 'Rita', 'Stan', 'Tara', 'Ulan',
+        'Vega', 'Walt', 'Xiu', 'Yael', 'Zena', 'Abe', 'Beth', 'Cruz',
+        'Dion', 'Edna', 'Femi', 'Gail', 'Hans', 'Idun', 'Jim', 'Kate'
+      ];
+      // ===== นามสกุลสุ่ม (150 กว่านามสกุล) ===== | array นามสกุล
+      const LAST = [
+        'Smith', 'Jones', 'Brown', 'Davis', 'Clark', 'Lewis', 'Lee', 'King',  // นามสกุลธรรมดาภาษาอังกฤษ
+        'Hall', 'Young', 'Allen', 'Scott', 'Adams', 'Baker', 'Hill', 'Moore',
+        'Taylor', 'Wilson', 'Thomas', 'White', 'Harris', 'Martin', 'Garcia', 'Martinez',
+        'Robinson', 'Walker', 'Anderson', 'Thompson', 'Jackson', 'Evans', 'Roberts', 'Turner',
+        'Phillips', 'Campbell', 'Parker', 'Evans', 'Collins', 'Edwards', 'Stewart', 'Morris',
+        'Cox', 'Reed', 'Cook', 'Morgan', 'Bell', 'Murphy', 'Bailey', 'Rivera',
+        'Cooper', 'Richardson', 'Cox', 'Howard', 'Ward', 'Torres', 'Peterson', 'Gray',
+        'Ramirez', 'James', 'Watson', 'Brooks', 'Kelly', 'Sanders', 'Price', 'Bennett',
+        'Wood', 'Barnes', 'Ross', 'Henderson', 'Coleman', 'Jenkins', 'Perry', 'Powell',
+        'Long', 'Patterson', 'Hughes', 'Flores', 'Washington', 'Butler', 'Simmons', 'Foster',
+        'Gonzales', 'Bryant', 'Alexander', 'Russell', 'Griffin', 'Diaz', 'Hayes', 'Myers',
+        'Ford', 'Hamilton', 'Graham', 'Sullivan', 'Wallace', 'Woods', 'Cole', 'West',
+        'Jordan', 'Owens', 'Reynolds', 'Fisher', 'Ellis', 'Harrison', 'Gibson', 'Mcdonald',
+        'Cruz', 'Marshall', 'Ortiz', 'Gomez', 'Murray', 'Freeman', 'Wells', 'Webb',
+        'Simpson', 'Stevens', 'Tucker', 'Porter', 'Hunter', 'Hicks', 'Crawford', 'Henry'
+      ];
+
+      const raw = parseInt(document.getElementById('student-count').value) || 8;  // อ่านจำนวนนักเรียนจาก input | หาจำนวน students
+      const count = Math.min(Math.max(raw, 2), 10);                                // limit 2-10 คน | จำกัด 2-10
+
+      // ===== สร้างชื่อเต็มแบบสุ่มและไม่ซ้ำกัน ===== | สร้าง unique names
+      const used = new Set();                                         // set เก็บชื่อที่ใช้แล้ว | track used names
+      const arr = [];                                                // array ผลลัพธ์ | output array
+      let attempts = 0;                                               // limit attempts เพื่อป้องกัน infinite loop | prevent inifinite loop
+
+      // ===== Loop สร้าง unique names + random scores ===== | generate unique students
+      while (arr.length < count && attempts < 10000) {
+        attempts++;                                                  // increment attempts counter | เพิ่ม counter
+        const f = FIRST[Math.floor(Math.random() * FIRST.length)];   // เลือก ชื่อหน้า สุ่ม | random first name
+        const l = LAST[Math.floor(Math.random() * LAST.length)];     // เลือก นามสกุล สุ่ม | random last name
+        const fullName = `${f}.${l}`;                                // รวมชื่อ เช่น "Alice.Smith" | full name format
+        if (!used.has(fullName)) {                                   // ถ้าชื่อไม่ซ้ำ → add | ถ้ายังไม่เคยมี
+          used.add(fullName);                                        // mark used | บันทึกว่าเคยใช้
+          arr.push({
+            name: fullName,
+            score: Math.floor(Math.random() * 51) + 50              // random score 50-100 | คะแนนสุ่ม 50-100
+          });
+        }
+      }
+
+      // ===== เทพ input textarea ด้วย array ใหม่ + reset ===== | update input + reset
+      document.getElementById('arr-input').value = arr.map(s => `${s.name}:${s.score}`).join(',');  // แปลง array → "Name:Score,Name:Score..." | format input
+      resetAll();                                                    // reset visualization | เริ่มใหม่
+    }
+
+    //  STEP GENERATORS
+    //
+    //  โครงสร้าง step เหมือนเดิม แต่ arr[] เก็บ student object แทนตัวเลข:
+    //  { name: "Alice", score: 85 }
+    //
+    //  ทุก comparison เปลี่ยนจาก  a[j] > a[i] 
+    //  เป็น  cmpStudent(a[j], a[i]) < 0  (a[j] ควรมาก่อน) 
+    //
+    //  msg เปลี่ยนจากแสดงตัวเลขเป็นแสดง "Name(Score)"
+
+    // ===== HELPER FUNCTION: label() ===== | ฟังก์ชันสร้าง label สั้นๆ สำหรับแสดง student
+    // รูปแบบ: "Name(Score)" เช่น "Alice(85)" | format: "$name($score)"
+    function label(s) { return `${s.name}(${s.score})`; }  // return string แสดงชื่อและคะแนน | ส่งกลับข้อความแสดง student
+
+    // ---- [แก้ไข] Selection Sort ----
+    function genSelectionSort(arr) {
+      const steps = [];
+      const a = arr.map(s => ({ ...s }));   // deep copy
+      const sortedSet = new Set();
+
+      steps.push({ arr: [...a], sorted: [], compare: [], highlight: [], msg: 'Initial array' });
+
+      for (let i = 0; i < a.length - 1; i++) {    // วนตำแหน่งที่ยังไม่เรียง (i ถึง end) เพื่อหาตัวที่ควรมาก่อนที่สุด (min) | ลูปนอกหา position ที่จะใส่ค่าแรก
+        let minIdx = i;   // เก็บ index ที่น้อยสุดไว้ที่ minIdx | ตัวแปรเก็บตำแหน่งของรายการที่ควรมาก่อนที่สุด
+        for (let j = i + 1; j < a.length; j++) {  // ลูปใน - เปรียบเทียบสมาชิกตัวที่ j กับที่ minIdx | ค้นหา min ในส่วนที่ยังไม่เรียง
+          steps.push({
+            arr: [...a], sorted: [...sortedSet],
+            compare: [j, minIdx], highlight: [minIdx],
+            // === [แก้ไข] msg แสดงชื่อ+คะแนน + tiebreak note === | ข้อความบันทึกขั้นตอนการเปรียบเทียบ
+            msg: `Finding min: comparing ${label(a[j])} with current min ${label(a[minIdx])}`
+          });
+          // === [แก้ไข] ใช้ cmpStudent แทน > === | ตำแหน่งหนึ่งในการเปรียบเทียบคะแนน หากตั้ง A[j] ควรมาก่อน minIdx ให้อัพเดต
+          if (cmpStudent(a[j], a[minIdx]) < 0) {  // ถ้า a[j] ควรมาก่อน a[minIdx] ให้บันทึก j เป็น minIdx ใหม่ | เทียบ: ถ้า j < minIdx ให้อัพเดต
+            minIdx = j;   // อัพเดตตำแหน่ง min ใหม่ | เก็บตำแหน่งที่พบค่าที่ควรมาก่อน
+          }
+        }
+        if (minIdx !== i) {
+          [a[i], a[minIdx]] = [a[minIdx], a[i]];
+          steps.push({
+            arr: [...a], sorted: [...sortedSet],
+            compare: [i, minIdx], highlight: [i],
+            msg: `Swap: placed ${label(a[i])} at position ${i}`
+          });
+        }
+        sortedSet.add(i);
+        steps.push({
+          arr: [...a], sorted: [...sortedSet],
+          compare: [], highlight: [i],
+          msg: `Position ${i} sorted → ${label(a[i])} (Grade ${getGrade(a[i].score)})`
+        });
+      }
+      sortedSet.add(a.length - 1);
+      steps.push({ arr: [...a], sorted: [...sortedSet], compare: [], highlight: [], msg: 'Array sorted! ✓' });
+      return steps;
+    }
+
+    // ===== Insertion Sort Generator ===== | Generator สำหรับสร้าง step ของ Insertion Sort (แทรกลง partition ที่เรียงแล้ว)
+    function genInsertionSort(arr) {
+      const steps = [];                                             // array เก็บ step ทั้งหมด | จะเก็บ state ของแต่ละขั้นตอน
+      const a = arr.map(s => ({ ...s }));                            // copy array มือ 1 | deep copy input array
+
+      steps.push({ arr: [...a], sorted: [0], compare: [], highlight: [], msg: 'Initial array' });  // step แรก | บันทึก state เริ่มต้น สมาชิกแรก sorted
+
+      // ===== วนลูปหลัก: เริ่มจากตำแหน่ง 1 ถึง length ===== | outer loop: ช่วง [0..i] เรียงแล้ว, ตรวจ element i
+      for (let i = 1; i < a.length; i++) {
+        const key = { ...a[i] };                                    // key = ตัวที่จะแทรก | เอาสมาชิก ที่ i ออก
+        let j = i - 1;                                            // j = ตำแหน่งหลังจากเรียงแล้ว | index ของช่วงเรียงแล้ว
+        steps.push({
+          arr: [...a], sorted: Array.from({ length: i }, (_, k) => k),  // sorted = [0..i-1] | mark ช่วง [0..i-1] as sorted
+          compare: [], highlight: [i],                             // highlight key
+          msg: `Inserting key = ${label(key)}`                    // message บอก key ที่จะแทรก | message
+        });
+        // ===== ย้ายค่าที่ใหญ่กว่า key ไปขวา ===== | shift elements ที่ >= key ไปขวา
+        // === [แก้ไข] ใช้ cmpStudent: a[j] ควรมาหลัง key → a[j] "น้อยกว่า" key ในลำดับของเรา === | ตรวจว่า a[j] ควรไปหลัง key
+        // เดิม: a[j] > key  →  ใหม่: cmpStudent(a[j], key) > 0  (a[j] ควรอยู่หลัง key) | compare: ถ้า a[j] > key ให้ shift
+        while (j >= 0 && cmpStudent(a[j], key) > 0) {   // เลื่อนค่าที่มากกว่าไปขวา | loop shift
+          steps.push({
+            arr: [...a], sorted: Array.from({ length: i }, (_, k) => k),  // state ระหว่าง shift
+            compare: [j, j + 1], highlight: [i],                  // เพิ่ม บันทึก step หนึ่ง
+            msg: `${label(a[j])} should go after ${label(key)}, shift right`  // message
+          });
+          a[j + 1] = { ...a[j] };                                   // shift a[j] ไปขวา | ย้าย element ไปตำแหน่ง j+1
+          j--;                                                    // ลดตำแหน่งลง | advance j ไป j-1
+        }
+        a[j + 1] = { ...key };                                      // แทรก key ลงตำแหน่ง j+1 | insert key
+        steps.push({
+          arr: [...a], sorted: Array.from({ length: i + 1 }, (_, k) => k),  // state หลังแทรก | mark [0..i] as sorted
+          compare: [], highlight: [j + 1],                        // highlight ตำแหน่งแทรก
+          msg: `Placed ${label(key)} at index ${j + 1} (Grade ${getGrade(key.score)})`  // message
+        });
+      }
+      steps.push({ arr: [...a], sorted: [...Array(a.length).keys()], compare: [], highlight: [], msg: 'Array sorted! ✓' });  // final step | บันทึก state สุดท้าย
+      return steps;                                                // คืน steps | ส่งกลับ step
+    }
+
+    // ===== Bubble Sort Generator ===== | Generator สำหรับสร้าง step ของ Bubble Sort (เปรียบเทียบและสลับข้าง)
+    function genBubbleSort(arr) {
+      const steps = [];                    // array เก็บ step ทั้งหมด | จะเก็บ state ของแต่ละขั้นตอน
+      const a = arr.map(s => ({ ...s }));   // copy array มือ 1 | deep copy input array
+      const sortedSet = new Set();         // set เก็บ index ที่เรียงแล้ว | จำตำแหน่งที่มี่อแล้ว
+
+      steps.push({ arr: [...a], sorted: [], compare: [], highlight: [], msg: 'Initial array' });  // step แรก | บันทึก state เริ่มต้น
+
+      // ===== วนลูปนอก: วนจำนวน round ===== | outer loop: ทำ round ที่ 0 ถึง length-2
+      for (let i = 0; i < a.length - 1; i++) {
+        let swapped = false;               // flag ตรวจสอบว่า round นี้มี swap หรือไม่ | true = มีการสลับ, false = ไม่มี
+        // ===== วนลูปใน: เปรียบเทียบองค์ประกอบที่อยู่ติดกัน ===== | inner loop: เปรียบเทียบคู่ ท่ีติด
+        for (let j = 0; j < a.length - 1 - i; j++) {
+          // บันทึก step: กำลังเปรียบเทียบ | บันทึกว่าตรวจสอบ a[j] และ a[j+1]
+          steps.push({
+            arr: [...a], sorted: [...sortedSet],
+            compare: [j, j + 1], highlight: [],
+            msg: `Compare ${label(a[j])} and ${label(a[j + 1])}`
+          });
+          // === [แก้ไข] ถ้า a[j] ควรอยู่หลัง a[j+1] → swap === | swap ถ้า a[j] มากกว่า (เทียบตามเครื่องเปรียบเทียบ)
+          if (cmpStudent(a[j], a[j + 1]) > 0) {
+            [a[j], a[j + 1]] = [{ ...a[j + 1] }, { ...a[j] }];  // สลับ a[j] กับ a[j+1] | swap บริเวณนั้น
+            swapped = true;                             // บันทึกว่า round นี้เกิด swap | ตั้ง flag เป็น true
+            steps.push({
+              arr: [...a], sorted: [...sortedSet],
+              compare: [j, j + 1], highlight: [j + 1],
+              msg: `Swap: ${label(a[j + 1])} should go after ${label(a[j])}`
+            });
+          }
+        }
+        sortedSet.add(a.length - 1 - i);   // สมาชิก ท้ายสุด ใน round นี้ มี่เรียงแล้ว | elements สุดท้ายใน round ที่ i เรียงแล้ว
+        if (!swapped) break;               // ถ้า round นี้ไม่มี swap → โป้ array เรียงแล้ว | optimize: ถ้าไม่มี swap = เรียง จบ
+      }
+      // ตั้ง sorted ทั้งหมด | mark ทุก element เป็น sorted
+      for (let k = 0; k < a.length; k++) sortedSet.add(k);
+      steps.push({ arr: [...a], sorted: [...sortedSet], compare: [], highlight: [], msg: 'Array sorted! ✓' });  // step สุดท้าย | บันทึก state สุดท้าย
+      return steps;                        // คืน array ของ steps | ส่งกลับทุก state
+    }
+
+    // ===== Shell Sort Generator ===== | Generator สำหรับสร้าง step ของ Shell Sort (insertion sort กับ gap)
+    function genShellSort(arr) {
+      const steps = [];                                             // array เก็บ step ทั้งหมด | จะเก็บ state ของแต่ละขั้นตอน
+      const a = arr.map(s => ({ ...s }));                            // copy array มือ 1 | deep copy input array
+
+      steps.push({ arr: [...a], sorted: [], compare: [], highlight: [], msg: 'Initial array' });  // step แรก | บันทึก state เริ่มต้น
+
+      // ===== วนลูปหลัก: ลดค่า gap จนเหลือ 1 ===== | outer loop: ลด gap = gap / 2 แต่ละรอบ
+      let gap = Math.floor(a.length / 2);                          // เริ่ม gap = length / 2 | คำนวณ gap เริ่มต้น
+      while (gap > 0) {                                            // วน while gap > 0 | loop จนกว่า gap = 0
+        steps.push({ arr: [...a], sorted: [], compare: [], highlight: [], msg: `Gap = ${gap}` });  // step บอก gap | บันทึก gap
+        // ===== วนลูปเล็ก: insertion sort รอบปกติ เพียงแต่ขั้นห่างเป็น gap แทน 1 ===== | inner loop: insertion sort โดยขั้นห่าง = gap
+        for (let i = gap; i < a.length; i++) {
+          const temp = { ...a[i] };                                  // temp = ตัวที่จะแทรก | เอาสมาชิกที่ i ออก
+          let j = i;                                               // j = ตำแหน่งกำลังตรวจสอบ | index ปัจจุบัน
+          // ===== ย้ายค่าที่ใหญ่กว่า temp ไปขวา (ขั้นห่าง gap) ===== | shift elements ที่ใหญ่กว่าไปขวา (jump gap)
+          // === [แก้ไข] ใช้ cmpStudent === | compare โดย cmpStudent
+          while (j >= gap && cmpStudent(a[j - gap], temp) > 0) {   // ถ้า a[j-gap] > temp → shift
+            steps.push({
+              arr: [...a], sorted: [], compare: [j - gap, j], highlight: [i],  // บันทึก compare
+              msg: `Gap ${gap}: ${label(a[j - gap])} should go after ${label(temp)}, shift right`  // message
+            });
+            a[j] = { ...a[j - gap] };                                // shift a[j-gap] ไปตำแหน่ง j | ย้าย element
+            j -= gap;                                              // ลด j ลงด้วย gap | advance j ไป j-gap
+          }
+          a[j] = { ...temp };                                        // แทรก temp ตำแหน่ง j | insert temp
+          steps.push({
+            arr: [...a], sorted: [], compare: [], highlight: [j],  // บันทึก insert
+            msg: `Gap ${gap}: placed ${label(temp)} at index ${j}`  // message
+          });
+        }
+        gap = Math.floor(gap / 2);                                 // ลด gap = gap / 2 | ลด gap ลงห้ึ่งหนึ่ง
+      }
+      steps.push({ arr: [...a], sorted: [...Array(a.length).keys()], compare: [], highlight: [], msg: 'Array sorted! ✓' });  // final step | บันทึก state สุดท้าย
+      return steps;                                                // คืน steps | ส่งกลับ step
+    }
+
+    // ===== Merge Sort Generator ===== | Generator สำหรับสร้าง step ของ Merge Sort (Divide and Conquer)
+    function genMergeSort(arr) {
+      const steps = [];                                             // array เก็บ step ทั้งหมด | จะเก็บ state ของแต่ละขั้นตอน
+      const a = arr.map(s => ({ ...s }));                            // copy array มือ 1 | deep copy input array
+
+      steps.push({ arr: [...a], sorted: [], compare: [], highlight: [], msg: 'Initial array' });  // step แรก | บันทึก state เริ่มต้น
+
+      // ===== ฟังก์ชันหลัก mergeSort: แบ่ง + เรียก merge ===== | recursive helper: divide
+      function mergeSort(arr, l, r) {
+        if (l >= r) return;                                        // base case: ถ้า l >= r → ออก | ถ้าช่วง มีแค่ 1 element ให้ return
+        const mid = Math.floor((l + r) / 2);                       // หา midpoint | คำนวณจุดกลาง
+        steps.push({
+          arr: [...a], sorted: [], compare: [], highlight: [l, mid, r],  // บันทึก divide
+          msg: `Divide: [${l}..${mid}] and [${mid + 1}..${r}]`       // message แสดง divide
+        });
+        mergeSort(arr, l, mid);                                    // เรียง ครึ่งซ้าย | sort left half
+        mergeSort(arr, mid + 1, r);                                // เรียง ครึ่งขวา | sort right half
+        merge(arr, l, mid, r);                                     // รวม 2 ครึ่ง | merge two halves
+      }
+
+      // ===== ฟังก์ชัน merge: รวม 2 ช่วงที่เรียงแล้ว ===== | merge two sorted halves
+      function merge(arr, l, mid, r) {
+        const left = arr.slice(l, mid + 1).map(s => ({ ...s }));    // copy ครึ่งซ้าย | slice left half
+        const right = arr.slice(mid + 1, r + 1).map(s => ({ ...s }));  // copy ครึ่งขวา | slice right half
+        let i = 0, j = 0, k = l;                                   // pointers i,j,k | init pointers
+        // ===== รวมทีละตัว โดยเลือกตัวที่น้อยกว่า out ===== | merge by comparing elements
+        while (i < left.length && j < right.length) {              // วน while ทั้ง half ยังมี element | loop while both have elements
+          steps.push({
+            arr: [...a], sorted: [], compare: [l + i, mid + 1 + j], highlight: [k],  // บันทึก compare
+            msg: `Merge: compare ${label(left[i])} vs ${label(right[j])}`  // message
+          });
+          // === [แก้ไข] ใช้ cmpStudent: left[i] ควรมาก่อน right[j] === | ใช้ comparator
+          if (cmpStudent(left[i], right[j]) <= 0) {               // ถ้า left[i] <= right[j] → เอา left
+            arr[k] = { ...left[i++] };                               // copy left[i] ลง arr[k] | push from left
+          } else {
+            arr[k] = { ...right[j++] };                              // copy right[j] ลง arr[k] | push from right
+          }
+          a[k] = { ...arr[k] };                                      // อัพเดต a | update a
+          k++;                                                     // advance k | move k forward
+        }
+        // ===== คัดลอกส่วน element ที่เหลือ ===== | copy remaining elements
+        while (i < left.length) { arr[k] = { ...left[i++] }; a[k] = { ...arr[k] }; k++; }  // copy left remainder | copy left leftovers
+        while (j < right.length) { arr[k] = { ...right[j++] }; a[k] = { ...arr[k] }; k++; }  // copy right remainder | copy right leftovers
+        steps.push({
+          arr: [...a], sorted: [], compare: [],                    // บันทึก merge finished
+          highlight: Array.from({ length: r - l + 1 }, (_, x) => l + x),  // highlight ช่วงที่ merge เสร็จ
+          msg: `Merged segment [${l}..${r}]`                       // message
+        });
+      }
+
+      mergeSort(a, 0, a.length - 1);                               // เริ่มเรียง array ทั้งหมด | start merge sort
+      steps.push({ arr: [...a], sorted: [...Array(a.length).keys()], compare: [], highlight: [], msg: 'Array sorted! ✓' });  // final step | บันทึก state สุดท้าย
+      return steps;                                                // คืน steps | ส่งกลับ step
+    }
+
+    // ===== Quick Sort Generator ===== | Generator สำหรับสร้าง step ของ Quick Sort (เลือก pivot แล้วแบ่ง partition)
+    function genQuickSort(arr) {
+      const steps = [];                                             // array เก็บ step ทั้งหมด | จะเก็บ state ของแต่ละขั้นตอน
+      const a = arr.map(s => ({ ...s }));                            // copy array มือ 1 | deep copy input array
+
+      steps.push({ arr: [...a], sorted: [], compare: [], highlight: [], msg: 'Initial array' });  // step แรก | บันทึก state เริ่มต้น
+
+      const sortedSet = new Set();                                 // เก็บ index ที่ pivot อยู่ตำแหน่งที่ถูกต้อง | track sorted positions
+
+      // ===== ฟังก์ชันหลัก quickSort: partition + เรียก recursive ===== | recursive helper: select pivot, partition, recursively sort
+      function quickSort(arr, lo, hi) {
+        if (lo >= hi) {                                            // base case: ถ้า lo >= hi → ออก | ถ้า 1 element หรือ empty
+          if (lo === hi) sortedSet.add(lo);                        // mark เป็น sorted | single element = sorted
+          return;                                                  // ออกจากการเรียง | ออก
+        }
+        const p = partition(arr, lo, hi);                          // หา pivot position | partition and get pivot index
+        sortedSet.add(p);                                          // mark pivot position เป็น sorted | mark pivot position as sorted
+        steps.push({
+          arr: [...a], sorted: [...sortedSet], compare: [], highlight: [p],  // บันทึก pivot ที่ตำแหน่งถูกต้อง
+          msg: `Pivot ${label(a[p])} is now at correct position ${p}`  // message
+        });
+        quickSort(arr, lo, p - 1);                                 // เรียง partition ซ้าย (< pivot) | sort left partition
+        quickSort(arr, p + 1, hi);                                 // เรียง partition ขวา (> pivot) | sort right partition
+      }
+
+      // ===== ฟังก์ชัน partition: เลือก pivot + แบ่งสมาชิกเล็ก/ใหญ่ ===== | partition: choose pivot, split into <pivot and >pivot
+      function partition(arr, lo, hi) {
+        const pivot = { ...arr[hi] };                                // เลือก pivot = element สุดท้าย | choose last element as pivot
+        steps.push({
+          arr: [...a], sorted: [...sortedSet], compare: [], highlight: [hi],  // บันทึก pivot ที่เลือก
+          msg: `Pivot = ${label(pivot)} at index ${hi}`            // message
+        });
+        let i = lo - 1;                                            // i = border ระหว่าง <= pivot และ > pivot | partition boundary
+        // ===== วน loop: เปรียบเทียบแต่ละ element กับ pivot ===== | loop: compare each element with pivot
+        for (let j = lo; j < hi; j++) {
+          steps.push({
+            arr: [...a], sorted: [...sortedSet], compare: [j, hi], highlight: [hi],  // บันทึก compare
+            msg: `Compare ${label(arr[j])} with pivot ${label(pivot)}`  // message
+          });
+          // === [แก้ไข] ถ้า arr[j] ควรมาก่อนหรือเท่ากับ pivot → อยู่ฝั่งซ้าย === | ถ้า arr[j] <= pivot ให้ swap กับ i+1
+          if (cmpStudent(arr[j], pivot) <= 0) {                    // ถ้า arr[j] <= pivot → add ไปฝั่งซ้าย | element <=pivot ไปทาง ซ้าย
+            i++;                                                   // advance border | move boundary
+            [arr[i], arr[j]] = [{ ...arr[j] }, { ...arr[i] }];        // swap arr[i] กับ arr[j] | swap
+            a[i] = { ...arr[i] }; a[j] = { ...arr[j] };               // อัพเดต a | update a
+            if (i !== j) {                                         // ถ้า swap เกิดจริง → บันทึก | ถ้า swap ได้
+              steps.push({
+                arr: [...a], sorted: [...sortedSet], compare: [i, j], highlight: [hi],  // บันทึก swap
+                msg: `Swap ${label(arr[i])} and ${label(arr[j])}`  // message
+              });
+            }
+          }
+        }
+        // ===== สลับ pivot ไปตำแหน่งถูกต้อง (i+1) ===== | swap pivot to its correct position
+        [arr[i + 1], arr[hi]] = [{ ...arr[hi] }, { ...arr[i + 1] }];  // swap pivot ไปตำแหน่ง i+1 | move pivot to i+1
+        a[i + 1] = { ...arr[i + 1] }; a[hi] = { ...arr[hi] };         // อัพเดต a | update a
+        return i + 1;                                              // คืน pivot position | return pivot index
+      }
+
+      quickSort(a, 0, a.length - 1);                               // เริ่มเรียง array ทั้งหมด | start quick sort
+      for (let k = 0; k < a.length; k++) sortedSet.add(k);        // mark ทั้งหมดเป็น sorted | mark all as sorted
+      steps.push({ arr: [...a], sorted: [...sortedSet], compare: [], highlight: [], msg: 'Array sorted! ✓' });  // final step | บันทึก state สุดท้าย
+      return steps;                                                // คืน steps | ส่งกลับ step
+    }
+
+    // ===== GENERATORS MAP - แมป algorithm กับ generator function ===== | array หรือ object ที่เชื่อมต่อ algorithm กับ generator function
+    const GENERATORS = [
+      genSelectionSort,                                            // 0: Selection Sort generator | index 0
+      genInsertionSort,                                            // 1: Insertion Sort generator | index 1
+      genBubbleSort,                                               // 2: Bubble Sort generator | index 2
+      genShellSort,                                                // 3: Shell Sort generator | index 3
+      genMergeSort,                                                // 4: Merge Sort generator | index 4
+      genQuickSort,                                                // 5: Quick Sort generator | index 5
+    ];
+
+    //  [แก้ไข] DRAWING — วาด bar chart สำหรับ student object
+    //  - ความสูง bar = student.score
+    //  - label บนบาร์ = "Name\nScore(Grade)"
+    //  - label ล่าง = index
+    function drawStep(step) {
+      const canvas = document.getElementById('chart');
+      const wrap = document.getElementById('canvas-wrap');
+      canvas.width = wrap.clientWidth - 20;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const arr = step.arr;
+      const n = arr.length;
+      // === [แก้ไข] maxVal ดึงจาก .score ===
+      const maxVal = Math.max(...arr.map(s => s.score));
+
+      const padL = 10, padR = 10, padTop = 50, padBottom = 40;
+      const chartW = W - padL - padR;
+      const chartH = H - padTop - padBottom;
+      const barW = chartW / n * 0.72;
+      const gap = chartW / n;
+
+      const compareSet = new Set(step.compare || []);
+      const sortedSet = new Set(step.sorted || []);
+      const highlightSet = new Set(step.highlight || []);
+
+      // === [เพิ่มใหม่] grade color map ===
+      const gradeColors = { A: '#1a6b3c', B: '#1a4b8c', C: '#7a5c00', D: '#8c1a1a' };
+
+      for (let i = 0; i < n; i++) {
+        const student = arr[i];
+        const x = padL + gap * i + (gap - barW) / 2;
+        const barH = (student.score / maxVal) * chartH;
+        const y = padTop + chartH - barH;
+        const grade = getGrade(student.score);
+
+        // --- กำหนดสี bar ตามสถานะ ---
+        let color;
+        if (sortedSet.has(i)) color = '#111111';
+        else if (highlightSet.has(i)) color = '#222222';
+        else if (compareSet.has(i)) color = '#aaaaaa';
+        else color = '#555555';
+
+        // วาด bar
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, barW, barH);
+
+        // === [เพิ่มใหม่] วาด grade stripe ด้านบนสุดของ bar ===
+        ctx.fillStyle = gradeColors[grade] + 'cc';
+        ctx.fillRect(x, y, barW, 5);
+
+        // --- label: ชื่อนักเรียน (บนบาร์) ---
+        const fontSize = Math.min(11, barW * 0.45);
+        ctx.font = `bold ${fontSize}px monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = sortedSet.has(i) ? '#fff' : (compareSet.has(i) ? '#333' : '#eee');
+
+        // ชื่อ
+        ctx.fillText(student.name, x + barW / 2, y - 28);
+
+        // คะแนน
+        ctx.font = `bold ${Math.min(13, barW * 0.52)}px monospace`;
+        ctx.fillStyle = '#111';
+        ctx.fillText(student.score, x + barW / 2, y - 15);
+
+        // === [เพิ่มใหม่] badge เกรดเหนือบาร์ ===
+        const badgeW = 22, badgeH = 14;
+        const bx = x + barW / 2 - badgeW / 2;
+        const by = y - 13;
+        ctx.fillStyle = gradeColors[grade];
+        ctx.beginPath();
+        ctx.roundRect(bx, by, badgeW, badgeH, 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = `bold 9px monospace`;
+        ctx.fillText(grade, x + barW / 2, by + 10);
+
+        // index ล่าง
+        ctx.fillStyle = '#999';
+        ctx.font = '10px monospace';
+        ctx.fillText(i, x + barW / 2, H - 5);
+      }
+    }
+
+    //  [แก้ไข] UPDATE UI — mini boxes แสดงชื่อ + คะแนน + เกรด
+    function updateUI(step, idx) {
+      document.getElementById('step-badge').textContent = `${idx}/${steps.length - 1}`;
+      document.getElementById('status-msg').textContent = step.msg;
+
+      drawStep(step);
+
+      const speed = parseInt(document.getElementById('speed-slider').value);
+
+      // วาด history ทุก step ยกเว้น speed 5 (เร็วสุด) ให้ skip บ้าง
+      const skipHistory = (speed === 5 && idx % 5 !== 0);
+
+      if (!skipHistory) {
+        document.getElementById('hist-count').textContent = `${idx} steps`;
+
+        const body = document.getElementById('hist-body');
+        const activeSet = new Set([...(step.compare || []), ...(step.highlight || [])]);
+        const sortedSet = new Set(step.sorted || []);
+
+        const row = document.createElement('div');
+        row.className = 'hist-row latest';
+
+        const idxSpan = document.createElement('span');
+        idxSpan.className = 'idx';
+        idxSpan.textContent = `#${idx}`;
+
+        const boxes = document.createElement('div');
+        boxes.className = 'hist-boxes';
+        step.arr.forEach((student, i) => {
+          const box = document.createElement('div');
+          box.className = 'hbox';
+          if (activeSet.has(i)) box.classList.add('active');
+          else if (sortedSet.has(i)) box.classList.add('sorted-box');
+          box.innerHTML = `
+        <span style="font-size:0.58rem">${student.name}</span>
+        <span style="font-size:0.68rem;font-weight:900">${student.score}</span>
+        <span class="grade-dot">${getGrade(student.score)}</span>
+      `;
+          boxes.appendChild(box);
+        });
+
+        const msg = document.createElement('div');
+        msg.className = 'hist-msg';
+        msg.textContent = step.msg;
+
+        row.appendChild(idxSpan);
+        row.appendChild(boxes);
+        row.appendChild(msg);
+
+        body.querySelectorAll('.hist-row').forEach(r => r.classList.remove('latest'));
+        body.appendChild(row);
+
+        // ตัด row เก่าออกถ้าเกิน 80 แถว ป้องกัน DOM หนัก
+        const rows = body.querySelectorAll('.hist-row');
+        if (rows.length > 80) rows[0].remove();
+
+        body.scrollTop = body.scrollHeight;
+      }
+
+      // แสดง Result table เมื่อถึง step สุดท้าย
+      const isLastStep = (idx === steps.length - 1);
+      document.getElementById('result-panel').style.display = isLastStep ? 'block' : 'none';
+      if (isLastStep) {
+        document.getElementById('hist-count').textContent = `${idx} steps`;
+        showResultTable(step.arr);
+      }
+    }
+
+    // ===== showResultTable() - แสดงตารางผลลัพธ์สุดท้าย ===== | ฟังก์ชัน render ตาราผล (rank, ชื่อ, คะแนน, เกรด)
+    // แสดง: rank #1-#N, ชื่อ, คะแนน + progress bar, เกรด + GPA | ตารางแสดง ranking, ชื่อ, คะแนน, เกรด
+    function showResultTable(arr) {
+      const tbody = document.getElementById('result-body');  // เอา tbody ของ result table | select <tbody>
+      tbody.innerHTML = '';                                    // clear tbody เก่า | ลบแถวเก่า
+      const maxScore = Math.max(...arr.map(s => s.score));     // หาคะแนนสูงสุด | หา max score สำหรับ progress bar
+
+      arr.forEach((student, i) => {                            // วน loop แต่ละ student | loop ทีละคน
+        const grade = getGrade(student.score);                 // แปลงคะแนนเป็นเกรด | เรียก getGrade()
+        const pct = Math.round((student.score / maxScore) * 100);  // คำนวณเปอร์เซ็นต์ของ bar | คำนวณ % สำหรับ bar width
+        const tr = document.createElement('tr');            // สร้าง <tr> ใหม่ | create row element
+        tr.innerHTML = `                                        <!-- สร้างแถวตาราใหม่ -->
+      <td class="rank">${i + 1}</td>                        <!-- rank คือ i+1 (1, 2, 3, ...) -->
+      <td><strong>${student.name}</strong></td>            <!-- ชื่อ bold -->
+      <td>
+        <div class="score-bar-wrap">
+          <div class="score-bar" style="width:${pct}px"></div>  <!-- progress bar width ตามเปอร์เซ็นต์ -->
+          <span>${student.score}</span>                     <!-- แสดงตัวเลขคะแนน -->
+        </div>
+      </td>
+      <td>
+    <span class="g-badge ${grade}">                        <!-- badge แสดงเกรด + GPA -->
+        ${grade} (${getGradePoint(student.score)})       <!-- เกรด และ GPA -->
+    </span>
+    </td>
+    `;
+        tbody.appendChild(tr);    // เพิ่มแถวลง tbody | append row ลง table
+      });
+    }
+
+    // =========================================================== | Divider line
+    //  ===== CONTROL FUNCTIONS - ฟังก์ชันควบคุม Visualization ===== | ฟังก์ชันสำหรับควบคุม step-by-step animation
+    // =========================================================== | Divider line
+    function resetAll() {                                   // ===== รีเซ็ตทุกอย่าง ===== | reset ทั้งหมด เตรียม array ใหม่
+      if (autoTimer !== null) {                             // ถ้า auto-play กำลังวิ่ง → หยุด | ถ้าเคยมี timer ให้ยกเลิก
+        cancelAnimationFrame(autoTimer);                    // ยกเลิก requestAnimationFrame timer | ถ้าเป็น RAF timer ให้ cancel
+        clearTimeout(autoTimer);                            // ยกเลิก setTimeout timer | ถ้าเป็น setTimeout timer ให้ clear
+        autoTimer = null;                                   // reset timer | ตั้ง timer เป็น null
+      }
+      paused = false;                                       // clear paused flag | ตั้ง flag paused หลังจากยกเลิก
+      document.querySelector('.btn-pause').textContent = '⏸ PAUSE';  // รีเซ็ตข้อความปุ่ม PAUSE | reset ข้อความปุ่มเป็น PAUSE
+
+      const arr = getInputArray();                          // อ่าน input data | เอาข้อมูล array จากสำหรับเตรียมอัลกอริทึ้ม
+      if (arr.length === 0) return;                         // ถ้า input ว่าง → abort | ถ้า array เป็นว่ง ให้ return
+
+      // ถ้า student เกิน 110 คน → ไม่ generate steps (หนักเกิน) | ตรวจสอบขนาด array
+      // ให้ sort แล้วแสดงผลตรงๆ เลย | ถ้ามากเกิน ให้ sort แบบปกติแทน
+      if (arr.length > 110) {
+        steps = [];                                         // clear steps | ลบ step
+        stepIndex = 0;                                      // reset step counter | reset counter
+        document.getElementById('result-panel').style.display = 'none';  // ซ่อน result table | ซ่อน panel ผลลัพธ์
+        document.getElementById('hist-body').innerHTML = '';  // clear history body | ลบ history
+        document.getElementById('hist-count').textContent = '0 steps';  // reset count | ตั้ง step count
+        document.getElementById('step-badge').textContent = '-';  // reset badge | ตั้ง badge เป็น -
+        document.getElementById('status-msg').textContent =
+          `Student ${arr.length} คน → แสดงผลทันที (Step-by-step ใช้ได้ ≤ 110 คน)`;  // message บอกว่า too many | ข้อความแจ้งเรื่องจำนวน
+
+        // วาด initial state ก่อน | วาด array เริ่มต้น
+        drawStep({ arr: [...arr], sorted: [], compare: [], highlight: [] });
+
+        // sort จริงๆ แล้วแสดงผล | sort จริง แล้วแสดงผลลัพธ์
+        const sorted = [...arr].sort(cmpStudent);           // sort โดยใช้ cmpStudent | sort array ด้วย cmpStudent comparator
+        setTimeout(() => {                                  // รอ 300ms แล้วแสดงผล | wait 300ms ก่อนแสดง
+          drawStep({ arr: sorted, sorted: [...Array(sorted.length).keys()], compare: [], highlight: [] });  // วาด final state | วาด result
+          document.getElementById('status-msg').textContent = `เรียงเสร็จ ✓ (${arr.length} คน)`;  // message on success | ข้อความขอย finished
+          document.getElementById('result-panel').style.display = 'block';  // แสดง result table | แสดง panel ผล
+          showResultTable(sorted);                          // ฟิล result table | แสดง result table
+        }, 300);                                            // delay 300ms | หน่วงเวลา
+        return;
+      }
+
+      steps = GENERATORS[currentAlgo](arr);             // สร้าง steps โดยใช้อัลกอริทึ้มที่เลือก | แล่ generator ตาม currentAlgo
+      stepIndex = 0;                                        // reset step counter | ตั้ง current step = 0
+
+      document.getElementById('result-panel').style.display = 'none';  // ซ่อน result panel | ซ่อน result table
+      document.getElementById('hist-body').innerHTML = '';  // clear history | ลบรายประวัติ
+      updateUI(steps[0], 0);                                // อัพเดต UI: display step 0 | update UI ตามขั้นแรก
+    }
+
+    // ===== stepOnce() - เดินขั้นตอนครั้งเดียว ===== | ฟังก์ชัน advance ไป 1 step
+    function stepOnce() {
+      if (stepIndex >= steps.length - 1) return;  // ถ้าอยู่ step สุดท้าย → ไม่ทำ | ถ้า index ไปถึง step สุดท้าย ให้ return
+      stepIndex++;                                 // เพิ่ม step counter | เลื่อน index ไป 1
+      updateUI(steps[stepIndex], stepIndex);      // อัพเดต UI ตาม step ใหม่ | อ่อพเดต display
+    }
+
+    // ===== startAuto() - เริ่มเล่นอัตโนมัติ ===== | ฟังก์ชัน start auto-play animation
+    function startAuto() {
+      if (autoTimer) return;                      // ถ้า auto-play วิ่งอยู่/มีแล้ว → return | ถ้ามี timer อยู่แล้ว ให้ return
+      // ถ้า student เกิน 110 → ไม่มี steps ให้เล่น
+      if (steps.length === 0) { resetAll(); return; }  // ถ้าไม่มี steps → reset เสียก่อน | ถ้า steps เป็น array ว่าง ให้ reset ก่อน
+      paused = false;                             // clear paused flag | เล่นต่อ
+      scheduleNext();                             // schedule step ถัดไป | วางแผน step ถัดไป
+    }
+
+    // ===== scheduleNext() - วางแผน step ถัดไป + เลือก timer type ===== | ฟังก์ชัน schedule เดินเรื่อยไป
+    // ใช้ speed slider เพื่อตัดสินใจว่า setTimeout หรือ requestAnimationFrame | เลือก timer type ตามความเร็ว
+    function scheduleNext() {
+      const speed = getSpeed();                   // อ่านความเร็วจาก slider | เอาค่า speed 1-5
+      if (speed === 0) {
+        // speed สูงสุด → ใช้ requestAnimationFrame วิ่งเร็วที่สุด | ความเร็วสูงสุด = ใช้ RAF
+        autoTimer = requestAnimationFrame(rafLoop);  // เรียก rafLoop | เริ่มลูป RAF
+      } else {
+        autoTimer = setTimeout(() => {            // ใช้ setTimeout ที่มี delay ตาม speed | schedule timer ประเมินผล delay
+          autoTimer = null;                       // clear timer reference | เล็กตอนจบ timeout
+          if (!paused && stepIndex < steps.length - 1) {  // ถ้าไม่ pause และยังไม่ถึง step สุดท้าย | ตรวจสอบ pause และ boundary
+            stepOnce();                           // เดินขั้นตอนนั้นครั้งเดียว | advance 1 step
+            scheduleNext();                       // schedule step ถัดไป | วางแผนลูปต่อ
+          }
+        }, speed);                                // wait delay ด้านบน | รอตามเวลา speed
+      }
+    }
+
+    // ===== rafLoop() - ลูป requestAnimationFrame สำหรับ speed สูงสุด ===== | ฟังก์ชัน optimize loop สำหรับ speed max
+    function rafLoop() {
+      if (paused || stepIndex >= steps.length - 1) {  // ถ้า pause หรือถึง step สุดท้าย → หยุด | stopเงื่อนไข
+        autoTimer = null;                         // clear timer | เซต timer = null
+        return;                                   // ออกจากลูป | ออก
+      }
+      // ที่ speed max วิ่ง 5 steps ต่อ frame เพื่อความเร็ว | optimize: วิ่งเป็นครั้งๆไม่ใช่ step-by-step
+      for (let i = 0; i < 5 && stepIndex < steps.length - 1; i++) {
+        stepIndex++;                              // เลื่อน index | advance step ด้วย loop นี้
+      }
+      updateUI(steps[stepIndex], stepIndex);      // อัพเดต UI ครั้งเดียว | update UI ครั้งเดียว
+      if (stepIndex < steps.length - 1) {
+        autoTimer = requestAnimationFrame(rafLoop);  // schedule RAF loop ต่อ | loop ต่อ
+      } else {
+        autoTimer = null;                         // ถึง end → clear timer | clear timer เมื่อจบ
+      }
+    }
+
+    // ===== togglePause() - สลับสถานะ pause/resume ===== | ฟังก์ชันสลับ pause/resume
+    function togglePause() {
+      paused = !paused;                           // flip paused flag | เปลี่ยน true ↔️ false
+      document.querySelector('.btn-pause').textContent = paused ? '▶ RESUME' : '⏸ PAUSE';  // อัพเดตข้อความปุ่ม | เปลี่ยนข้อความปุ่ม
+    }
+
+    // ============================================================ | Divider
+    //  ===== INITIALIZATION & EVENT LISTENERS ===== | เตรียมฟังก์ชั่นและประเมินผลเสร็จ
+    // ============================================================ | Divider
+
+    // ===== Event listener for speed slider during auto-play ===== | ฟังก์ชันฟังการเปลี่ยนเร็ว
+    document.addEventListener('DOMContentLoaded', () => {  // เมื่อ DOM โหลดเสร็จ | เมื่อหน้าเพจโหลดแล้ว
+      document.getElementById('speed-slider').addEventListener('input', () => {  // ฟังการ drag slider "speed" | ฟังเมื่อผู้ใช้ลาก slider
+        if (autoTimer !== null && !paused) {              // ถ้า auto-play วิ่งอยู่ → restart timer | ถ้ากำลังเล่น ให้ restart
+          if (typeof autoTimer === 'number' && autoTimer < 1000) {  // ถ้า autoTimer คือ RAF ID | ถ้าเป็น RAF timer
+            cancelAnimationFrame(autoTimer);              // ยกเลิก RAF | cancel RAF timer
+          } else {
+            clearTimeout(autoTimer);                      // ยกเลิก setTimeout | cancel setTimeout timer
+          }
+          autoTimer = null;                               // reset timer | ตั้ง = null
+          scheduleNext();                                 // schedule timer ใหม่ด้วย speed ใหม่ | start timer ใหม่ตามเร็วใหม่
+        }
+      });
+    });
+
+    // ===== SIDEBAR BUILDER & INITIAL SETUP ===== | สร้าง sidebar ผลสแนพการทำงานเริ่มต้น
+    buildSidebar();                                       // สร้างปุ่ม algorithm ในซ้าย | สร้าง UI sidebar
+    resetAll();                                           // เตรียมอัลกอริทึ้ม/steps / reset state | เตรียมฟังก์ชั่นทั้งหมด
+
+    // ===== Window resize event ===== | ฟังการปรับขนาดหน้าต่าง
+    window.addEventListener('resize', () => {            // เมื่อ user resize window | เมื่อปรับขนาดหน้าต่าง
+      if (steps.length > 0) drawStep(steps[stepIndex]);   // if มี steps → วาด current step ใหม่ | วาด step ปัจจุบันใหม่
+    });
+  </script>
+</body>
+
+</html>

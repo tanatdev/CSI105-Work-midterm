@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sorting</title>
+  </head>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #ffffff;
+        color: #333;
+        padding: 40px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .container {
+        width: 900px;
+    }
+
+    h1 {
+        text-align: center;
+        font-weight: normal;
+        margin-bottom: 20px;
+    }
+
+    .input-box {
+        margin-bottom: 20px;
+    }
+
+    .input-box input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+    .card {
+        border: 1px solid #8b8b8b;
+        border-radius: 10px;
+        padding: 15px;
+        background: #fafafa;
+    }
+
+    h2 {
+        font-size: 16px;
+        font-weight: normal;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    button {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #727272   ;
+        border-radius: 6px;
+        background: #f0f0f0;
+        cursor: pointer;
+        margin-bottom: 10px;
+    }
+
+    button:hover {
+        background: #e5e5e5;
+    }
+
+    .result {
+        font-size: 14px;
+        margin-bottom: 10px;
+        min-height: 20px;
+    }
+
+    .steps {
+        border: 1px solid #eee;
+        border-radius: 6px;
+        padding: 10px;
+        background: #fff;
+        max-height: 120px;
+        overflow-y: auto;
+        font-size: 12px;
+    }
+
+    .step {
+        margin-bottom: 4px;
+    }
+</style>
+
+  <!---------------------------------------------------------------------------------------------------------------------------------------->
+
+  <body>
+
+     <div class="container">
+  <h1>Sorting Visualizer</h1>
+
+  <div class="input-box">
+    <h3>Input Numbers</h3>
+    <input id="numbers" value="7,2,4,6,3,5" />
+  </div>
+
+  <div class="grid">
+
+    <div class="card">
+      <h2>Bubble Sort</h2>
+      <button class="bubble" onclick="runBubble()">Sort</button>
+      <div class="result" id="bubbleResult"></div>
+      <div class="steps" id="bubbleSteps"></div>
+    </div>
+
+    <div class="card">
+      <h2>Insertion Sort</h2>
+      <button class="insertion" onclick="runInsertion()">Sort</button>
+      <div class="result" id="insertionResult"></div>
+      <div class="steps" id="insertionSteps"></div>
+    </div>
+
+    <div class="card">
+      <h2>Selection Sort</h2>
+      <button class="selection" onclick="runSelection()">Sort</button>
+      <div class="result" id="selectionResult"></div>
+      <div class="steps" id="selectionSteps"></div>
+    </div>
+
+    <div class="card">
+      <h2>Quick Sort</h2>
+      <button class="quick" onclick="runQuick()">Sort</button>
+      <div class="result" id="quickResult"></div>
+      <div class="steps" id="quickSteps"></div>
+    </div>
+
+    <div class="card">
+      <h2>Shell Sort</h2>
+      <button class="shell" onclick="runShell()">Sort</button>
+      <div class="result" id="shellResult"></div>
+      <div class="steps" id="shellSteps"></div>
+    </div>
+
+    <div class="card">
+      <h2>Merge Sort</h2>
+      <button class="merge" onclick="runMerge()">Sort</button>
+      <div class="result" id="mergeResult"></div>
+      <div class="steps" id="mergeSteps"></div>
+    </div>
+
+  </div>
+</div>
+
+
+    <!-- <button onclick="run...()">Sort</button>    ปุ่มสำหรับเริ่มเรียงข้อมูล ก็ถ้ากดปุ่มจะเรียกฟังก์ชัน run...() ที่อยู่ใน Js  -->
+    <!-- <div class="result" id="....Result"></div>  พื้นที่สำหรับแสดงผลลัพธ์หลังเรียงเสร็จ -->
+    <!-- <div class="steps" id="....Steps"></div>   พื้นที่สำหรับแสดงขั้นตอนการทำงานทั้งหมด -->
+
+<!---------------------------------------------------------------------------------------------------------------------------------------->
+
+    <script>
+      // ส่วนรับค่าตัวเลขจากผู้ใช้
+        // ดึงค่าจาก input แยกตัวเลขด้วย comma แปลงเป็นตัวเลขจริง
+      function getArray() {
+        return document.getElementById("numbers").value.split(",").map(Number);
+      }
+
+ // ฟังก์ชันแสดงขั้นตอนการเรียง
+        // แสดงขั้นตอนการเรียงแต่ละรอบ
+      function showSteps(id, steps) {
+        let html = "";
+        steps.forEach((s, i) => {
+          html += `<div class='step'>Step ${i + 1}: ${s}</div>`;
+        });
+        document.getElementById(id).innerHTML = html;
+      }
+
+      //----------------------------------------------------------------------------------//
+        // .value คือค่าที่ผู้ใช้พิมพ์เข้ามา
+        // .split(",") คือการแยกข้อมูลตามเครื่องหมาย comma
+        // .map(Number) คือแปลงจาก string ให้เป็นตัวเลขจริง
+        // steps.forEach คือวนลูปทุกขั้นตอนที่บันทึกไว้
+        // ตัวแปรค่ะ  s = ค่าของอาเรย์ในแต่ละรอบ i = ลำดับขั้นตอน
+      //----------------------------------------------------------------------------------//
+
+
+
+//------------------------------------------------------------------------------------------------------------------------------------//
+
+
+      // Bubble Sort
+      // จะวนลูปเปรียบเทียบค่าที่ติดกัน ถ้าตัวซ้ายมากกว่าตัวขวาจะสลับตำแหน่ง ทำซ้ำหลายรอบจนค่ามากสุดไปอยู่ท้ายอาเรย์
+      function bubbleSort(arr) {
+        let steps = [];
+        for (let i = 0; i < arr.length; i++) {
+          for (let j = 0; j < arr.length - 1; j++) {
+            steps.push(
+              `Compare ${arr[j]} กับ ${arr[j + 1]} | ${arr.join(", ")}`,
+            );
+            if (arr[j] > arr[j + 1]) {
+              [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+              // ใช้เก็บขั้นตอนการเรียงแต่ละครั้ง
+              steps.push(`Swap -> ${arr.join(", ")}`);
+            }
+          }
+        }
+        return { sorted: arr, steps };
+      }
+      //----------------------------------------------------------------------------------//
+        // for(let i=0;i<arr.length;i++) ลูปนี้ใช้วนหลายรอบเพื่อให้ข้อมูลเรียงทั้งหมด
+        // for(let j=0;j<arr.length-1;j++) ลูปนี้ใช้เปรียบเทียบตัวเลขที่อยู่ติดกันทีละคู่
+        // steps.push(`Compare ${arr[j]} กับ ${arr[j+1]}`); บันทึกว่ากำลังเปรียบเทียบตัวเลขสองตัวนี้
+        // if(arr[j]>arr[j+1]) ถ้าค่าทางซ้ายมากกว่าค่าทางขวา
+        // [arr[j],arr[j+1]]=[arr[j+1],arr[j]]; สลับตำแหน่งตัวเลขทั้งสองตัว
+        // steps.push(`Swap -> ${arr.join(", ")}`); บันทึกขั้นตอนหลังจากสลับค่า
+        // return {sorted:arr, steps}; ส่งค่ากลับ 2 อย่าง ผลลัพธ์ที่เรียงแล้ว ขั้นตอนทั้งหมด
+        // ทำแบบนี้ไปเรื่อยๆจนค่าที่มากที่สุดไปอยู่ท้ายอาเรย์
+      //----------------------------------------------------------------------------------//
+
+
+
+//------------------------------------------------------------------------------------------------------------------------------------//
+
+
+
+
+    // Insertion Sort
+    // จะเริ่มจากตัวที่ 2 แล้วนำค่าไปแทรกในตำแหน่งที่เหมาะสมในส่วนที่เรียงแล้ว
+      function insertionSort(arr) {
+        let steps = [];
+        for (let i = 1; i < arr.length; i++) {
+          let key = arr[i];
+          let j = i - 1;
+          steps.push(`เลือก ${key} ไปแทรก`);
+          while (j >= 0 && arr[j] > key) {
+            steps.push(`Compare ${arr[j]} > ${key}`);
+            arr[j + 1] = arr[j];
+            j--;
+          }
+          arr[j + 1] = key;
+          steps.push(`Insert -> ${arr.join(", ")}`);
+        }
+        return { sorted: arr, steps };
+      }
+      //----------------------------------------------------------------------------------//
+        // for(let i=1;i<arr.length;i++) ลูปนี้เริ่มจากตัวที่ 2 เพราะตัวแรกถือว่าเรียงแล้ว
+        // let key=arr[i]; เก็บค่าที่ต้องการนำไปแทรกในตำแหน่งที่ถูกต้อง
+        // let j=i-1; กำหนดตัวแปร j เพื่อใช้ตรวจสอบค่าด้านซ้ายของ key
+        // steps.push(`กำลังนำ ${key} ไปแทรกในตำแหน่งที่เหมาะสม`); บันทึกว่ากำลังเริ่มจัดตำแหน่งตัวเลขนี้
+
+        // while(j>=0 && arr[j]>key) ถ้าค่าด้านซ้ายมากกว่า key แสดงว่ายังไม่ใช่ตำแหน่งที่ถูกต้อง
+        // steps.push(`Compare ${arr[j]} กับ ${key}`); บันทึกการเปรียบเทียบตัวเลข
+        // arr[j+1]=arr[j]; เลื่อนค่าที่มากกว่า key ไปทางขวา 1 ตำแหน่ง
+        // j--; ขยับตำแหน่งไปตรวจสอบค่าถัดไปทางซ้าย
+
+        // arr[j+1]=key; เมื่อเจอตำแหน่งที่เหมาะสม ให้นำ key มาใส่
+        // steps.push(`Insert -> ${arr.join(", ")}`); บันทึกผลลัพธ์ของอาเรย์หลังการแทรก
+      //----------------------------------------------------------------------------------//
+
+
+
+
+//------------------------------------------------------------------------------------------------------------------------------------//
+
+
+
+      function selectionSort(arr) {
+        let steps = [];
+        for (let i = 0; i < arr.length; i++) {
+          let min = i;
+          for (let j = i + 1; j < arr.length; j++) {
+            steps.push(`Compare ${arr[min]} กับ ${arr[j]}`);
+            if (arr[j] < arr[min]) min = j;
+          }
+          [arr[i], arr[min]] = [arr[min], arr[i]];
+          steps.push(`Swap -> ${arr.join(", ")}`);
+        }
+        return { sorted: arr, steps };
+      }
+      //----------------------------------------------------------------------------------//
+        // for(let i=0;i<arr.length;i++) ลูปหลัก ใช้กำหนดตำแหน่งที่เราจะนำค่าที่น้อยที่สุดมาใส่
+        // let min=i; กำหนดให้ตำแหน่งปัจจุบันเป็นค่าที่น้อยที่สุดก่อน
+        // for(let j=i+1;j<arr.length;j++) ลูปนี้ใช้ค้นหาค่าที่น้อยที่สุดในส่วนที่ยังไม่เรียง
+        // steps.push(`Compare ${arr[min]} กับ ${arr[j]}`); บันทึกว่ากำลังเปรียบเทียบค่าที่น้อยสุดกับค่าถัดไป
+        // if(arr[j]<arr[min]) ถ้าพบค่าที่เล็กกว่า
+        // min=j; เปลี่ยนตำแหน่งค่าที่น้อยที่สุดใหม่
+        // [arr[i],arr[min]]=[arr[min],arr[i]]; สลับค่าที่น้อยที่สุดมาไว้ด้านหน้า
+        // steps.push(`Swap -> ${arr.join(", ")}`); บันทึกขั้นตอนหลังสลับ
+      //----------------------------------------------------------------------------------//
+
+
+
+
+//------------------------------------------------------------------------------------------------------------------------------------//
+
+
+
+      function quickSort(arr, steps) {
+        if (arr.length <= 1) return arr;
+        let pivot = arr[arr.length - 1];
+        let left = [];
+        let right = [];
+        for (let i = 0; i < arr.length - 1; i++) {
+          steps.push(`Compare ${arr[i]} กับ pivot ${pivot}`);
+          if (arr[i] < pivot) left.push(arr[i]);
+          else right.push(arr[i]);
+        }
+        return [...quickSort(left, steps), pivot, ...quickSort(right, steps)];
+      }
+
+      //----------------------------------------------------------------------------------//
+        // if(arr.length<=1) return arr; ถ้าอาเรย์มีแค่ 1 ตัว แสดงว่าเรียงแล้ว
+        // let pivot=arr[arr.length-1]; เลือกตัวสุดท้ายเป็น pivot
+        // let left=[]; สร้างอาเรย์สำหรับเก็บค่าที่น้อยกว่า pivot
+        // let right=[]; สร้างอาเรย์สำหรับเก็บค่าที่มากกว่า pivot
+        // for(let i=0;i<arr.length-1;i++) ลูปเปรียบเทียบค่าทุกตัวกับ pivot
+        // steps.push(`Compare ${arr[i]} กับ pivot ${pivot}`); บันทึกว่ากำลังเปรียบเทียบกับ pivot
+        // if(arr[i]<pivot) ถ้าค่าน้อยกว่า pivot
+        // left.push(arr[i]); เก็บค่าไว้ฝั่งซ้าย
+        // else ถ้ามากกว่าหรือเท่ากับ pivot
+        // right.push(arr[i]); เก็บค่าไว้ฝั่งขวา
+        // return [...quickSort(left,steps),pivot,...quickSort(right,steps)]; เรียงฝั่งซ้าย ใส่ pivot แล้วเรียงฝั่งขวา
+      //----------------------------------------------------------------------------------//
+
+
+
+
+//------------------------------------------------------------------------------------------------------------------------------------//
+
+
+      function shellSort(arr) {
+        let steps = [];
+        let n = arr.length;
+        for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
+          steps.push(`Gap = ${gap}`);
+          for (let i = gap; i < n; i++) {
+            let temp = arr[i];
+            let j = i;
+            while (j >= gap && arr[j - gap] > temp) {
+              steps.push(`Compare ${arr[j - gap]} > ${temp}`);
+              arr[j] = arr[j - gap];
+              j -= gap;
+            }
+            arr[j] = temp;
+            steps.push(arr.join(", "));
+          }
+        }
+        return { sorted: arr, steps };
+      }
+      //----------------------------------------------------------------------------------//
+        // let n=arr.length; เก็บจำนวนข้อมูลทั้งหมด
+        // for(let gap=Math.floor(n/2);gap>0;gap=Math.floor(gap/2)) ลูปนี้กำหนดระยะห่าง (gap) และลดลงเรื่อยๆ
+        // steps.push(`Gap = ${gap}`); บันทึกค่า gap ในแต่ละรอบ
+        // for(let i=gap;i<n;i++) เริ่มเปรียบเทียบข้อมูลตามระยะ gap
+        // let temp=arr[i]; เก็บค่าที่จะนำไปจัดตำแหน่งใหม่
+        // let j=i; กำหนดตำแหน่งเริ่มต้น
+        // while(j>=gap && arr[j-gap]>temp) ถ้าค่าที่อยู่ก่อนหน้าตาม gap มากกว่า temp
+        // steps.push(`Compare ${arr[j-gap]} > ${temp}`); บันทึกการเปรียบเทียบ
+        // arr[j]=arr[j-gap]; เลื่อนค่าทางซ้ายไปทางขวา
+        // j-=gap; ขยับตำแหน่งย้อนกลับตาม gap
+        // arr[j]=temp; นำค่าที่เก็บไว้ใส่ในตำแหน่งที่ถูกต้อง
+      //----------------------------------------------------------------------------------//
+
+
+//------------------------------------------------------------------------------------------------------------------------------------//
+
+      // Merge Sort
+      // จะใช้วิธีแบ่งครึ่งอาเรย์แล้วเรียงแต่ละส่วน จากนั้นค่อยนำมารวมกัน
+      function mergeSort(arr, steps = []) {
+        if (arr.length <= 1) return arr;
+        let mid = Math.floor(arr.length / 2);
+        let left = mergeSort(arr.slice(0, mid), steps);
+        let right = mergeSort(arr.slice(mid), steps);
+        let merged = merge(left, right, steps);
+        steps.push(`Merge -> ${merged.join(", ")}`);
+        return merged;
+      }
+
+      //----------------------------------------------------------------------------------//
+        // function mergeSort(arr, steps=[]){ if(arr.length<=1) return arr; ถ้ามีแค่ 1 ตัวถือว่าเรียงแล้ว
+        // let mid=Math.floor(arr.length/2); หาตำแหน่งกลางเพื่อแบ่งอาเรย์
+        // let left=mergeSort(arr.slice(0, mid), steps); เรียงครึ่งซ้าย
+        // let right=mergeSort(arr.slice(mid), steps); เรียงครึ่งขวา
+        // let merged=merge(left, right); นำข้อมูลที่เรียงแล้วสองชุดมารวมกัน
+        // steps.push(merged.join(", ")); เก็บขั้นตอนการเรียง
+      //----------------------------------------------------------------------------------//
+
+      // นำข้อมูลที่เรียงแล้วสองชุดมารวมกัน
+      function merge(left, right, steps) {
+        let result = [];
+        while (left.length && right.length) {
+          steps.push(`Compare ${left[0]} กับ ${right[0]}`);
+          if (left[0] < right[0]) result.push(left.shift());
+          else result.push(right.shift());
+        }
+        return result.concat(left, right);
+      }
+      //----------------------------------------------------------------------------------//
+        // let result=[]; สร้างอาเรย์ใหม่เพื่อเก็บผลลัพธ์
+        // while(left.length && right.length) ทำงานจนกว่าฝั่งใดฝั่งหนึ่งจะหมด
+        // steps.push(`Compare ${left[0]} กับ ${right[0]}`); เปรียบเทียบค่าตัวแรกของแต่ละฝั่ง
+        // if(left[0]<right[0]) ถ้าฝั่งซ้ายเล็กกว่า
+        // result.push(left.shift()); นำค่าฝั่งซ้ายไปใส่ในผลลัพธ์
+        // else ถ้าฝั่งขวาเล็กกว่า
+        // result.push(right.shift()); นำค่าฝั่งขวาไปใส่ในผลลัพธ์
+        // return result.concat(left,right); รวมค่าที่เหลือทั้งหมดเข้ากับผลลัพธ์
+      //----------------------------------------------------------------------------------//
+
+
+//------------------------------------------------------------------------------------------------------------------------------------//
+
+    // ฟังก์ชันเริ่มการทำงาน
+      function runBubble() {
+        let r = bubbleSort(getArray());
+        document.getElementById("bubbleResult").innerText =
+          "Result: " + r.sorted.join(", ");
+        showSteps("bubbleSteps", r.steps);
+      }
+
+      function runInsertion() {
+        let r = insertionSort(getArray());
+        document.getElementById("insertionResult").innerText =
+          "Result: " + r.sorted.join(", ");
+        showSteps("insertionSteps", r.steps);
+      }
+
+      function runSelection() {
+        let r = selectionSort(getArray());
+        document.getElementById("selectionResult").innerText =
+          "Result: " + r.sorted.join(", ");
+        showSteps("selectionSteps", r.steps);
+      }
+      function runQuick() {
+        let arr = getArray();
+        let steps = [];
+        let sorted = quickSort(arr, steps);
+        document.getElementById("quickResult").innerText =
+          "Result: " + sorted.join(", ");
+        showSteps("quickSteps", steps);
+      }
+
+      function runShell() {
+        let r = shellSort(getArray());
+        document.getElementById("shellResult").innerText =
+          "Result: " + r.sorted.join(", ");
+        showSteps("shellSteps", r.steps);
+      }
+
+      function runMerge() {
+        let arr = getArray();
+        let steps = [];
+        let sorted = mergeSort(arr, steps);
+        document.getElementById("mergeResult").innerText =
+          "Result: " + sorted.join(", ");
+        showSteps("mergeSteps", steps);
+      }
+      
+      //----------------------------------------------------------------------------------//
+        // let r = ....Sort(getArray());getArray() ดึงค่าตัวเลขจากช่อง input ส่งข้อมูลเข้าไปให้ฟังก์ชัน ....Sort เก็บผลลัพธ์ไว้ในตัวแปร r
+        // document.getElementById("....Result") เข้าถึงตำแหน่งที่จะแสดงผล
+        // innerText  ใช้เปลี่ยนข้อความในหน้าเว็บ
+        // r.sorted.join(", ")  นำข้อมูลที่เรียงแล้วมาต่อกันเป็นข้อความ
+        // เรียกฟังก์ชัน showSteps คือแสดงขั้นตอนการทำงานทั้งหมด
+        
+        // let arr = getArray();  ดึงข้อมูลจากช่อง input
+        // let steps = [];  สร้างตัวแปรเพื่อเก็บขั้นตอนการทำงาน
+        // let sorted = ....Sort(arr, steps); เรียกฟังก์ชัน ....Sort เพื่อเรียงข้อมูลและเก็บขั้นตอนการทำงาน
+        // document.getElementById("quickResult").innerText = "Result: " + sorted.join(", ");  แสดงผลลัพธ์หลังเรียงเสร็จ
+        // showSteps("quickSteps", steps); แสดงขั้นตอนการทำงานทั้งหมด
+      //----------------------------------------------------------------------------------//
+
+    </script>
+  </body>
+</html>

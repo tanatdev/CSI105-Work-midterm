@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedList</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #ffffff;
+        color: #333;
+        padding: 30px;
+    }
+
+    h1 {
+        font-weight: normal;
+        margin-bottom: 20px;
+    }
+
+    .box {
+        border: 1px solid #ddd;
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 8px;
+        background: #fafafa;
+    }
+
+    input, select, button {
+        padding: 8px;
+        margin: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-family: inherit;
+    }
+
+    button {
+        background: #f5f5f5;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #eaeaea;
+    }
+
+    #result {
+        white-space: pre-line;
+        background: #f9f9f9;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #eee;
+    }
+</style>
+</head>
+
+<body>
+    <H1>Create LinkList</H1>
+    <div class="top">
+        <input type="text" id="newListName" placeholder="ใส่ชื่อList" maxlength="5">
+
+        <button onclick="createList()">Create List</button>
+        <br>
+        <select id="listSelect"></select>
+        <button onclick="deleteList()">DeleteList</button>
+    </div>
+    <div class="mid">
+        <input type="text" id="dataInput" placeholder="ใส่ข้อมูล">
+        <button onclick="pushData()">push</button>
+        <button onclick="popData()">pop</button>
+        <button onclick="unshiftData()">unshift</button>
+        <button onclick="shiftData()">shift</button>
+        <input type="number" id="indexInput" placeholder="index">
+
+<button onclick="getData()">get</button>
+<button onclick="setData()">set</button>
+<button onclick="insertData()">insert</button>
+<button onclick="removeData()">remove</button>
+<button onclick="clearListData()">clear</button>
+    </div>
+    <p id="result"></p>
+    <script>
+        let lists = {}
+        function createList() {
+            const name = document.getElementById("newListName").value
+            //ชื่อกับปุ่มสร้างลิสต์
+            if (!name) {
+                alert("ใส่ชื่อก่อน")
+                return
+            }
+            if (lists[name]) {
+                alert("ชื่อซ้ำ")
+                return
+            }
+            //สร้างลิสต์ได้ไม่เกิน5
+            if (Object.keys(lists).length >= 5) {
+                alert("สร้างได้สูงสุด 5 List")
+                return
+             }
+             //สร้างลิสต์ใหม่
+            
+            lists[name] = []
+            updateSelect()
+            document.getElementById("newListName").value = ""
+        }
+        //ตัวเลือกdropdown
+        function updateSelect() {
+            const select = document.getElementById("listSelect")
+            select.innerHTML = ""
+
+            for (let key in lists) {
+                let option = document.createElement("option")
+                option.value = key
+                option.textContent = key
+                select.appendChild(option)
+            }
+        }
+        //DeleteList
+        function deleteList() {
+            const name = document.getElementById("listSelect").value
+            if (!name) {
+                alert("ไม่มีListให้ลบ")
+                return
+            }
+            delete lists[name]
+            updateSelect()
+        }
+        //push
+        function pushData() {
+            const name = document.getElementById("listSelect").value
+            const data = document.getElementById("dataInput").value
+
+            if (!name) {
+                alert("เลือก list ก่อน")
+                return
+            }
+
+            if (!data) {
+                alert("ใส่ข้อมูลก่อน")
+                return
+            }
+            //Pushได้ไม่เกิน5
+            if (lists[name].length >= 5) {
+                showAll("❌ List เต็มแล้ว (สูงสุด 5)")
+                return
+            }
+            lists[name].push(data)
+
+            showAll()
+        }
+        //pop
+        function popData() {
+            const name = document.getElementById("listSelect").value
+
+            if (!name) {
+                alert("เลือก list ก่อน")
+                return
+            }
+
+            if (lists[name].length === 0) {
+                alert("ไม่มีข้อมูลให้ลบ")
+                return
+            }
+
+            const removed = lists[name].pop()
+
+            document.getElementById("result").innerText =
+                "pop() → " + removed
+
+            showAll()
+        }
+        //unshift
+        function unshiftData() {
+            const name = document.getElementById("listSelect").value
+            const data = document.getElementById("dataInput").value
+
+            if (!name) {
+                alert("เลือก list ก่อน")
+                return
+            }
+
+            if (!data) {
+                alert("ใส่ข้อมูลก่อน")
+                return
+            }
+
+            // จำกัด 5 ตัว
+            if (lists[name].length >= 5) {
+                showAll("❌ List เต็มแล้ว (สูงสุด 5)")
+                return
+            }
+
+            // 🔥 เพิ่มด้านหน้า
+            lists[name].unshift(data)
+
+            showAll()
+        }
+        //shift
+        function shiftData() {
+    const name = document.getElementById("listSelect").value
+
+    if (!name) {
+        alert("เลือก list ก่อน")
+        return
+    }
+
+    if (lists[name].length === 0) {
+        alert("ไม่มีข้อมูลให้ลบ")
+        return
+    }
+
+    // 🔥 ลบตัวหน้า
+    const removed = lists[name].shift()
+
+    showAll("shift() → " + removed)
+}   
+//get = ดูข้อมูลตำแหน่ง index
+function getData() {
+    const name = document.getElementById("listSelect").value
+    const index = parseInt(document.getElementById("indexInput").value)
+
+    //เช็คเลือก list
+    if (!name) {
+        alert("เลือก list ก่อน")
+        return
+    }
+
+    //เช็ค index ถูกต้อง
+    if (isNaN(index) || index < 0 || index >= lists[name].length) {
+        alert("index ไม่ถูกต้อง")
+        return
+    }
+
+    //ดึงข้อมูลตำแหน่งนั้น
+    const value = lists[name][index]
+
+    //แสดงผล
+    showAll("get(" + index + ") → " + value)
+}
+//set = เปลี่ยนค่าที่ index
+function setData() {
+    const name = document.getElementById("listSelect").value
+    const index = parseInt(document.getElementById("indexInput").value)
+    const data = document.getElementById("dataInput").value
+
+    if (!name) {
+        alert("เลือก list ก่อน")
+        return
+    }
+
+    if (!data) {
+        alert("ใส่ข้อมูลก่อน")
+        return
+    }
+
+    if (isNaN(index) || index < 0 || index >= lists[name].length) {
+        alert("index ไม่ถูกต้อง")
+        return
+    }
+
+    //แก้ค่า
+    lists[name][index] = data
+
+    showAll("set(" + index + ", " + data + ")")
+}
+//insert = แทรกข้อมูลตำแหน่ง index
+function insertData() {
+    const name = document.getElementById("listSelect").value
+    const index = parseInt(document.getElementById("indexInput").value)
+    const data = document.getElementById("dataInput").value
+
+    if (!name) {
+        alert("เลือก list ก่อน")
+        return
+    }
+
+    if (!data) {
+        alert("ใส่ข้อมูลก่อน")
+        return
+    }
+
+    //ห้ามเกิน 5
+    if (lists[name].length >= 5) {
+        showAll("❌ List เต็มแล้ว (สูงสุด 5)")
+        return
+    }
+
+    //index ต้องอยู่ในช่วง
+    if (isNaN(index) || index < 0 || index > lists[name].length) {
+        alert("index ไม่ถูกต้อง")
+        return
+    }
+
+    //แทรกข้อมูล
+    lists[name].splice(index, 0, data)
+
+    showAll("insert(" + index + ", " + data + ")")
+}
+//remove = ลบข้อมูลตำแหน่ง index
+function removeData() {
+    const name = document.getElementById("listSelect").value
+    const index = parseInt(document.getElementById("indexInput").value)
+
+    if (!name) {
+        alert("เลือก list ก่อน")
+        return
+    }
+
+    if (isNaN(index) || index < 0 || index >= lists[name].length) {
+        alert("index ไม่ถูกต้อง")
+        return
+    }
+
+    //ลบและเก็บค่าที่ลบ
+    const removed = lists[name].splice(index, 1)
+
+    showAll("remove(" + index + ") → " + removed)
+}
+//clear = ลบข้อมูลทั้งหมดใน list
+function clearListData() {
+    const name = document.getElementById("listSelect").value
+
+    if (!name) {
+        alert("เลือก list ก่อน")
+        return
+    }
+
+    //ล้าง array
+    lists[name] = []
+
+    showAll("clear()")
+}
+        //ฟังก์ชันใช้โชว์ทุกตัว
+        function showAll(message = "") {
+            let text = message + "\n"
+
+            for (let key in lists) {
+                text += key + " (size: " + lists[key].length + "/5) = "
+
+                if (lists[key].length === 0) {
+                    text += "ว่าง"
+                } else {
+                    text += lists[key].join(" → ")
+                }
+
+                text += "\n"
+            }
+
+            document.getElementById("result").innerText = text
+        }
+    </script>
+</body>
+
+</html>
+

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Infix Converter</title>
+    <style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #ffffff;
+        color: #333;
+        padding: 40px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .container {
+        width: 350px;
+        border: 1px solid #eee;
+        padding: 20px;
+        border-radius: 10px;
+        background: #fafafa;
+    }
+
+    h2 {
+        text-align: center;
+        font-weight: normal;
+        margin-bottom: 20px;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    button {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 8px;
+        border: none;
+        border-radius: 6px;
+        background: #f0f0f0;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    button:hover {
+        background: #e5e5e5;
+    }
+
+    .result {
+        margin-top: 15px;
+        padding: 10px;
+        border: 1px solid #eee;
+        border-radius: 6px;
+        background: #fff;
+    }
+
+    span {
+        color: #000;
+        font-weight: bold;
+    }
+</style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Infix Converter</h2>
+
+      <input type="text" id="input" placeholder="เช่น ก+ข*ค หรือ 10+20*5 หรือ -5+10" />
+
+      <button onclick="convertPostfix()">แปลงเป็น Postfix</button>
+      <button onclick="convertPrefix()">แปลงเป็น Prefix</button>
+
+      <div class="result">
+        <p><b>Postfix:</b> <span id="postfix"></span></p>
+        <p><b>Prefix:</b> <span id="prefix"></span></p>
+      </div>
+    </div>
+
+    <script>
+
+// ==============================
+// ตรวจสอบว่าเป็น operator ไหม
+// เช่น + - * / ^
+// ==============================
+function isOperator(c) {
+  return ["+", "-", "*", "/", "^"].includes(c);
+}
+
+
+// ==============================
+// กำหนด "ความสำคัญ" ของ operator
+// ใช้ตัดสินว่าอะไรต้องทำก่อน
+// ==============================
+function precedence(op) {
+  if (op === "+" || op === "-") return 1;  // ต่ำสุด
+  if (op === "*" || op === "/") return 2;  // กลาง
+  if (op === "^") return 3;                // สูงสุด
+  return 0;
+}
+
+
+// ==============================
+// แปลง Infix → Postfix
+// ใช้ Stack (สำคัญมากใน DS)
+// ==============================
+function infixToPostfix(expr) {
+
+  let stack = [];   // เก็บ operator
+  let output = "";  // เก็บผลลัพธ์
+
+  // แยก input เป็น token เช่น ["10","+","20","*","5"]
+  let tokens = expr.match(/-?\d+|[a-zA-Z]+|[()+\-*/^]/g) || [];
+
+  // วนดูทีละ token
+  for (let token of tokens) {
+
+    // =====================
+    // ถ้าเป็นตัวเลข/ตัวแปร
+    // =====================
+    if (/^-?\d+$/.test(token) || /^[a-zA-Z]+$/.test(token)) {
+      output += token + " "; // ใส่ output เลย
+    }
+
+    // =====================
+    // ถ้าเป็น "("
+    // =====================
+    else if (token === "(") {
+      stack.push(token);
+    }
+
+    // =====================
+    // ถ้าเป็น ")"
+    // =====================
+    else if (token === ")") {
+
+      // pop ออกจนเจอ "("
+      while (stack.length && stack[stack.length - 1] !== "(") {
+        output += stack.pop() + " ";
+      }
+
+      stack.pop(); // เอา "(" ออก
+    }
+
+    // =====================
+    // ถ้าเป็น operator
+    // =====================
+    else {
+
+      // ถ้า operator ใน stack สำคัญกว่า → pop ก่อน
+      while (
+        stack.length &&
+        precedence(token) <= precedence(stack[stack.length - 1])
+      ) {
+        output += stack.pop() + " ";
+      }
+
+      stack.push(token); // push operator ใหม่
+    }
+  }
+
+  // หลังจบ loop → เอาที่เหลือใน stack ออกหมด
+  while (stack.length) {
+    output += stack.pop() + " ";
+  }
+
+  return output.trim(); // ตัด space
+}
+
+
+// ==============================
+// แปลง Infix → Prefix
+// ใช้ 2 stack:
+// - stack (เก็บ operand)
+// - operators (เก็บ operator)
+// ==============================
+function infixToPrefix(expr) {
+
+  let stack = [];       // เก็บ operand
+  let operators = [];   // เก็บ operator
+
+  let tokens = expr.match(/-?\d+|[a-zA-Z]+|[()+\-*/^]/g) || [];
+
+  for (let token of tokens) {
+
+    // =====================
+    // ถ้าเป็นตัวเลข/ตัวแปร
+    // =====================
+    if (/^-?\d+$/.test(token) || /^[a-zA-Z]+$/.test(token)) {
+      stack.push(token);
+    }
+
+    // =====================
+    // ถ้าเป็น "("
+    // =====================
+    else if (token === "(") {
+      operators.push(token);
+    }
+
+    // =====================
+    // ถ้าเป็น ")"
+    // =====================
+    else if (token === ")") {
+
+      while (operators.length && operators[operators.length - 1] !== "(") {
+
+        let op = operators.pop(); // operator
+        let b = stack.pop();      // operand ขวา
+        let a = stack.pop();      // operand ซ้าย
+
+        // สร้าง prefix เช่น "+ a b"
+        stack.push(op + " " + a + " " + b);
+      }
+
+      operators.pop(); // เอา "(" ออก
+    }
+
+    // =====================
+    // ถ้าเป็น operator
+    // =====================
+    else {
+
+      while (
+        operators.length &&
+        precedence(token) <= precedence(operators[operators.length - 1])
+      ) {
+
+        let op = operators.pop();
+        let b = stack.pop();
+        let a = stack.pop();
+
+        stack.push(op + " " + a + " " + b);
+      }
+
+      operators.push(token);
+    }
+  }
+
+  // เอาที่เหลือออกมาสร้าง prefix
+  while (operators.length) {
+
+    let op = operators.pop();
+    let b = stack.pop();
+    let a = stack.pop();
+
+    stack.push(op + " " + a + " " + b);
+  }
+
+  return stack.pop() || "";
+}
+
+
+// ==============================
+// ปุ่ม: แปลงเป็น Postfix
+// ==============================
+function convertPostfix() {
+
+  let input = document.getElementById("input").value;
+
+  // เอาค่าไปแปลงแล้วแสดงผล
+  document.getElementById("postfix").innerText =
+    infixToPostfix(input);
+}
+
+
+// ==============================
+// ปุ่ม: แปลงเป็น Prefix
+// ==============================
+function convertPrefix() {
+
+  let input = document.getElementById("input").value;
+
+  document.getElementById("prefix").innerText =
+    infixToPrefix(input);
+}
+
+</script>
+  </body>
+</html>

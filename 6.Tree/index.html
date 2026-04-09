@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BST & Expression Tree Visualizer</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+--primary: #111;
+--secondary: #333;
+--success: #111;
+--danger: #111;
+--warning: #111;
+--info: #555;
+
+--bg: #ffffff;
+--bg-light: #f6f6f6;
+--bg-darker: #f0f0f0;
+
+--text: #111;
+--text-muted: #777;
+
+/* node */
+--node-default: #666;
+--node-border: #111;
+--node-highlight: #111;
+--node-search: #aaa;
+--node-delete: #333;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: linear-gradient(135deg, var(--bg-light) 0%, var(--bg-darker) 100%);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(59,130,246,0.08) 0%, transparent 40%),
+                radial-gradient(ellipse at 80% 80%, rgba(139,92,246,0.08) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+  header {
+    text-align: center;
+    padding: 24px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    border-radius: 16px;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.15);
+  }
+
+  header h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: white;
+  }
+
+  header p { color: rgba(255,255,255,0.9); margin-top: 8px; font-size: 0.95rem; }
+
+  /* Tab Navigation */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    background: transparent;
+    margin-bottom: 32px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  .tab {
+    flex: 0 1 auto;
+    padding: 14px 24px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--text-muted);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .tab.active {
+    background: transparent;
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+  }
+
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Control Panel */
+  .control-panel {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .control-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .control-row:last-child { margin-bottom: 0; }
+
+  .label {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    min-width: 80px;
+    font-weight: 600;
+  }
+
+  input[type="text"], input[type="number"] {
+    background: var(--bg-light);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: all 0.2s ease;
+    min-width: 140px;
+  }
+
+  input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .btn-insert { background: var(--success); color: #fff; }
+  .btn-search { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-delete { background: var(--danger); color: #fff; }
+  .btn-clear { background: transparent; color: var(--text-muted); border: 1.5px solid var(--border); }
+  .btn-sample { background: var(--secondary); color: #fff; }
+  .btn-convert { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; }
+  .btn-multi { background: var(--warning); color: #fff; }
+
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .btn:active { transform: translateY(0); }
+
+  /* Canvas Area */
+  .canvas-wrap {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .canvas-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1.5px solid var(--border);
+    background: var(--bg-light);
+  }
+
+  .canvas-title {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 480px;
+    cursor: grab;
+    background: var(--surface);
+  }
+
+  /* Info box */
+  .info-box {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 24px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .info-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .info-row:last-child { margin-bottom: 0; }
+
+  .info-label { color: var(--text-muted); min-width: 100px; font-weight: 600; }
+
+  .info-value {
+    color: var(--primary);
+    background: var(--bg-light);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    flex: 1;
+    min-height: 36px;
+    word-break: break-all;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+  }
+
+  /* Expression panel */
+  .expr-result {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    margin-top: 28px;
+  }
+
+  .result-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    border-top: 4px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .result-card h3 {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .result-card.infix { border-top-color: var(--primary); }
+  .result-card.infix h3 { color: var(--primary); }
+  .result-card.prefix { border-top-color: var(--success); }
+  .result-card.prefix h3 { color: var(--success); }
+  .result-card.postfix { border-top-color: var(--warning); }
+  .result-card.postfix h3 { color: var(--warning); }
+
+  .result-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    color: var(--text);
+    word-break: break-all;
+    min-height: 36px;
+    padding: 8px;
+    background: var(--bg-light);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .eval-value {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .eval-value span { color: var(--success); font-weight: 700; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    font-family: 'Sarabun', sans-serif;
+    color: var(--text-muted);
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 50%; }
+
+  /* Message */
+  #bst-msg, #expr-msg {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem;
+    padding: 10px 18px;
+    border-radius: 10px;
+    min-height: 36px;
+    display: inline-block;
+    font-weight: 500;
+  }
+
+  .msg-ok { color: var(--success); background: rgba(16,185,129,0.1); border: 1.5px solid rgba(16,185,129,0.3); }
+  .msg-err { color: var(--danger); background: rgba(239,68,68,0.1); border: 1.5px solid rgba(239,68,68,0.3); }
+  .msg-info { color: var(--info); background: rgba(6,182,212,0.08); border: 1.5px solid rgba(6,182,212,0.2); }
+
+  @media (max-width: 700px) {
+    .expr-result { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.5rem; }
+    .tabs { margin-bottom: 24px; }
+    .control-panel { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>BST &amp; EXPRESSION TREE</h1>
+    <p>Binary Search Tree · Infix · Prefix · Postfix Visualizer</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('bst')">🌲 Binary Search Tree</button>
+    <button class="tab" onclick="switchTab('expr')">🧮 Expression Tree</button>
+  </div>
+
+  <!-- ======================== BST PANEL ======================== -->
+  <div id="panel-bst" class="panel active">
+    <div class="control-panel">
+      <div class="control-row">
+        <span class="label">ค่า:</span>
+        <input type="number" id="bst-val" value="30" placeholder="ตัวเลข">
+        <button class="btn btn-insert" onclick="bstInsert()">INSERT</button>
+        <button class="btn btn-search" onclick="bstSearch()">SEARCH</button>
+        <button class="btn btn-delete" onclick="bstDelete()">DELETE</button>
+        <button class="btn btn-insert" onclick="bstFindMin()">MIN</button>
+        <button class="btn btn-insert" onclick="bstFindMax()" style="background:#f59e0b;color:#fff">MAX</button>
+        <button class="btn btn-clear" onclick="bstClearHighlight()">CLEAR HIGHLIGHT</button>
+      </div>
+
+      <div class="control-row">
+        <span class="label">ข้อมูล:</span>
+        <input type="text" id="bst-multi" placeholder="เช่น 50,30,70,20,40" style="min-width:200px">
+        <button class="btn btn-multi" onclick="bstInsertMulti()">INSERT MULTIPLE</button>
+        <button class="btn btn-sample" onclick="bstSample()">SAMPLE TREE</button>
+        <button class="btn btn-clear" onclick="bstClearAll()">CLEAR ALL</button>
+      </div>
+      <div class="control-row">
+        <span id="bst-msg"></span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <div class="canvas-header">
+        <span class="canvas-title">🌲 Tree Visualization</span>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;border:2px solid #3b82f6"></div>Default</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div>Found / Inserted</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Searching</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>Deleted</div>
+        </div>
+      </div>
+      <canvas id="bst-canvas"></canvas>
+    </div>
+
+    <div class="info-box">
+      <div class="info-row">
+        <span class="info-label">Inorder:</span>
+        <span class="info-value" id="bst-inorder"></span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Preorder:</span>
+        <span class="info-value" id="bst-preorder"></span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Postorder:</span>
+        <span class="info-value" id="bst-postorder"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== EXPRESSION PANEL ======================== -->
+  <div id="panel-expr" class="panel">
+    <div class="control-panel">
+      <div class="control-row">
+        <span class="label">Expression:</span>
+        <input type="text" id="expr-input" placeholder="เช่น (3+4)*2-1 หรือ postfix: 3 4 + 2 * 1 -" style="min-width:300px">
+        <select id="expr-type" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:0.85rem;cursor:pointer;">
+          <option value="infix">Infix</option>
+          <option value="postfix">Postfix</option>
+          <option value="prefix">Prefix</option>
+        </select>
+        <button class="btn btn-convert" onclick="buildExprTree()">BUILD TREE</button>
+        <button class="btn btn-sample" onclick="exprSample()">SAMPLE</button>
+        <button class="btn btn-clear" onclick="exprClear()">CLEAR</button>
+      </div>
+      <div class="control-row">
+        <span id="expr-msg"></span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <div class="canvas-header">
+        <span class="canvas-title">🧮 Expression Tree</span>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div>Operator</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;border-radius:4px"></div>Operand</div>
+        </div>
+      </div>
+      <canvas id="expr-canvas"></canvas>
+    </div>
+
+    <div class="expr-result">
+      <div class="result-card infix">
+        <h3>Infix (Inorder)</h3>
+        <div class="result-value" id="res-infix">—</div>
+      </div>
+      <div class="result-card prefix">
+        <h3>Prefix (Preorder)</h3>
+        <div class="result-value" id="res-prefix">—</div>
+      </div>
+      <div class="result-card postfix">
+        <h3>Postfix (Postorder)</h3>
+        <div class="result-value" id="res-postfix">—</div>
+        <div class="eval-value" id="res-eval"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  BST NODE AND TREE CLASSES / คลาส BST Node และ Binary Search Tree
+// ═══════════════════════════════════════════════════════════════
+
+/**
+ * BSTNode Class - ตัวแทนของแต่ละ node ในต้นไม้
+ * Represents individual nodes in the Binary Search Tree
+ */
+class BSTNode {
+  // คอนสตรัคเตอร์ - สร้าง node ใหม่พร้อมค่าเริ่มต้น
+  constructor(val) { 
+    this.val = val;           // ค่าของ node / value stored in node
+    this.left = null;         // ตัวชี้ไปยัง node ลูก ด้านซ้าย / pointer to left child
+    this.right = null;        // ตัวชี้ไปยัง node ลูก ด้านขวา / pointer to right child
+    this.state = 'default';   // สถานะ node (default/found/searching/deleted) / visual state of node
+  }
+}
+
+/**
+ * BST Class - Binary Search Tree ที่สมบูรณ์
+ * Complete binary search tree implementation with all operations
+ */
+class BST {
+  // คอนสตรัคเตอร์ - สร้าง BST ว่างเปล่า
+  constructor() { 
+    this.root = null; // root node เริ่มต้นว่าง / initialize empty tree
+  }
+
+  /**
+   * insert(val) - เพิ่มค่าใหม่ลงในต้นไม้
+   * Inserts a new value into the BST while maintaining BST property
+   */
+  insert(val) {
+    const node = new BSTNode(val); // สร้าง node ใหม่ / create new node
+    if (!this.root) { // ถ้า tree ว่างเปล่า / if tree is empty
+      this.root = node; // ตั้ง node นี้เป็น root / set as root
+      return true; // return success
+    }
+    
+    let cur = this.root; // เริ่มจาก root / start from root
+    while (true) { // loop จนกว่าจะหาที่ยectable / loop until we find insertion point
+      if (val === cur.val) return false; // ถ้าค่าซ้ำแล้ว / duplicate found, return false
+      if (val < cur.val) { // ถ้าค่าที่ใส่เล็กกว่า / if new value is smaller
+        if (!cur.left) { // ถ้าไม่มี left child / if no left child
+          cur.left = node; // ใส่เป็น left child / attach as left child
+          return true; // return success
+        }
+        cur = cur.left; // ย้ายไป left ต่อ / move to left child
+      } else { // ถ้าค่าที่ใส่มากกว่า / if new value is larger
+        if (!cur.right) { // ถ้าไม่มี right child / if no right child
+          cur.right = node; // ใส่เป็น right child / attach as right child
+          return true; // return success
+        }
+        cur = cur.right; // ย้ายไป right ต่อ / move to right child
+      }
+    }
+  }
+
+  /**
+   * search(val) - ค้นหาค่าในต้นไม้
+   * Searches for a value and returns the path taken
+   */
+  search(val) {
+    this.clearStates(); // ล้างสีทั้งหมดก่อน / clear all color states first
+    let cur = this.root; // เริ่มจาก root / start from root
+    let path = []; // เก็บเส้นทางค้นหา / array to store search path
+    
+    while (cur) { // loop จนกว่า cur เป็น null / loop until reach null
+      path.push(cur); // เพิ่ม node ปัจจุบันเข้า path / add current node to path
+      cur.state = 'searching'; // ตั้งสีเป็น searching (สีเหลือง) / highlight as searching
+      
+      if (val === cur.val) { // ถ้าเจอค่าที่ค้นหา / if value found
+        cur.state = 'found'; // ตั้งสีเป็น found (สีเขียว) / highlight as found
+        return { found: true, path }; // return success with path
+      }
+      // เลือกทางซ้ายหรือขวาตามค่า / choose left or right based on value
+      cur = val < cur.val ? cur.left : cur.right;
+    }
+    // ถ้าไม่เจอให้ return false พร้อม path ที่เดินมา / return false with path taken
+    return { found: false, path };
+  }
+
+  /**
+   * delete(val) - ลบค่าจากต้นไม้
+   * Deletes a node with given value while maintaining BST property
+   */
+  delete(val) {
+    let parent = null; // ตัวแปรเก็บ parent node / stores parent of current node
+    let cur = this.root; // เริ่มจาก root / start from root
+    let isLeft = false; // เก็บว่า current node คือ left หรือ right ของ parent / track if left or right child
+    
+    // ค้นหา node ที่ต้องการลบและเก็บ parent / find node to delete and its parent
+    while (cur && cur.val !== val) { // loop จนเจอ node ที่มีค่าตรงกัน / loop until value matches
+      parent = cur; // update parent
+      if (val < cur.val) { // ถ้าค่าที่ค้นหาเล็กกว่า / if search value is smaller
+        isLeft = true; // mark as left child
+        cur = cur.left; // ไปทาง left / go left
+      } else { // ถ้ามากกว่า / if larger
+        isLeft = false; // mark as right child
+        cur = cur.right; // ไปทาง right / go right
+      }
+    }
+    
+    if (!cur) return false; // ถ้าไม่เจอ node / if node not found, return false
+
+    // Case 1: Node ไม่มี child เลย (leaf node) / Case 1: No children
+    if (!cur.left && !cur.right) {
+      if (!parent) this.root = null; // ถ้าคือ root ให้ลบ root / if is root, clear root
+      else if (isLeft) parent.left = null; // ถ้าเป็น left child ลบ link / remove left link
+      else parent.right = null; // ถ้าเป็น right child ลบ link / remove right link
+    } 
+    // Case 2: Node มี right child แต่ไม่มี left / Case 2: Only right child
+    else if (!cur.right) {
+      if (!parent) this.root = cur.left; // ถ้า root ให้ right child เป็น root / if root, replace with left
+      else if (isLeft) parent.left = cur.left; // ถ้า left child ให้ขึ้นมา / move up left subtree
+      else parent.right = cur.left; // ถ้า right child ให้ขึ้นมา / move up left subtree
+    } 
+    // Case 3: Node มี left child แต่ไม่มี right / Case 3: Only left child
+    else if (!cur.left) {
+      if (!parent) this.root = cur.right; // ถ้า root ให้ right child เป็น root / if root, replace with right
+      else if (isLeft) parent.left = cur.right; // ถ้า left child ให้ขึ้นมา / move up right subtree
+      else parent.right = cur.right; // ถ้า right child ให้ขึ้นมา / move up right subtree
+    } 
+    // Case 4: Node มี 2 children / Case 4: Both children exist
+    else {
+      // หา successor (เล็กที่สุดใน right subtree) / find inorder successor (smallest in right subtree)
+      let succParent = cur; // เก็บ parent ของ successor / store successor's parent
+      let succ = cur.right; // เริ่มจาก right child / start from right child
+      while (succ.left) { // เดินซ้ายจนถึงสุด / walk left to find smallest
+        succParent = succ; // update parent
+        succ = succ.left; // keep going left
+      }
+      // แทนค่า node ที่ต้องลบด้วย successor / replace deleted node with successor value
+      cur.val = succ.val;
+      // ลบ successor ออก / delete successor
+      if (succParent === cur) succParent.right = succ.right; // ถ้า successor คือ right child โดยตรง / if successor is direct right child
+      else succParent.left = succ.right; // ถ้า successor อยู่ใน left subtree ของ right / otherwise update left link
+    }
+    return true; // return success
+  }
+
+  /**
+   * clearStates(node) - ล้างสีของทั้ง tree
+   * Recursively clears all node states to default color
+   */
+  clearStates(node = this.root) {
+    if (!node) return; // ถ้า node เป็น null จบ recursion / base case
+    node.state = 'default'; // ตั้งเป็นสี default / set to default state
+    this.clearStates(node.left); // recursively clear left subtree / ล้างต้นไม้ซ้าย
+    this.clearStates(node.right); // recursively clear right subtree / ล้างต้นไม้ขวา
+  }
+
+  /**
+   * inorder(node, res) - Traversal: Left → Node → Right
+   * ดัชนีจากน้อยไปมาก / traverses tree in ascending order
+   */
+  inorder(node = this.root, res = []) {
+    if (!node) return res; // base case: return if null
+    this.inorder(node.left, res); // ไปถึง node ซ้ายสุด / go to leftmost
+    res.push(node.val); // เพิ่มค่าของ node / add current value
+    this.inorder(node.right, res); // ไปถึง right subtree / go to right subtree
+    return res; // return result array
+  }
+
+  /**
+   * preorder(node, res) - Traversal: Node → Left → Right
+   * ประมวล node ก่อนสาขาย่อย / processes node before subtrees
+   */
+  preorder(node = this.root, res = []) {
+    if (!node) return res; // base case
+    res.push(node.val); // เพิ่มค่าของ node ก่อน / add current node first
+    this.preorder(node.left, res); // ไปถึง left subtree / go to left subtree
+    this.preorder(node.right, res); // ไปถึง right subtree / go to right subtree
+    return res; // return result array
+  }
+
+  /**
+   * postorder(node, res) - Traversal: Left → Right → Node
+   * ประมวล node หลังสาขาย่อย / processes node after subtrees
+   */
+  postorder(node = this.root, res = []) {
+    if (!node) return res; // base case
+    this.postorder(node.left, res); // ไปถึง left subtree ก่อน / go to left first
+    this.postorder(node.right, res); // ไปถึง right subtree / go to right
+    res.push(node.val); // เพิ่มค่าของ node สุดท้าย / add current node last
+    return res; // return result array
+  }
+
+  /**
+   * findMin(node) - หาค่าต่ำสุดในต้นไม้
+   * Finds the minimum value (leftmost node)
+   */
+  findMin(node = this.root) {
+    if (!node) return null; // ถ้า tree ว่าง / if tree empty
+    this.clearStates(); // ล้างสีเดิม / clear old colors
+    let cur = node; // เริ่มจาก node ที่ส่งเข้า / start from given node
+    while (cur.left) { // ไปถึง left ช่วง / go left while possible
+      cur.state = 'searching'; // highlight path / ต้องการให้เห็นเส้นทาง
+      cur = cur.left; // keep going left
+    }
+    cur.state = 'found'; // highlight the minimum / ไฮไลท์ค่าต่ำสุด
+    return cur.val; // return minimum value
+  }
+
+  /**
+   * findMax(node) - หาค่าสูงสุดในต้นไม้
+   * Finds the maximum value (rightmost node)
+   */
+  findMax(node = this.root) {
+    if (!node) return null; // ถ้า tree ว่าง / if tree empty
+    this.clearStates(); // ล้างสีเดิม / clear old colors
+    let cur = node; // เริ่มจาก node ที่ส่งเข้า / start from given node
+    while (cur.right) { // ไปถึง right ช่วง / go right while possible
+      cur.state = 'searching'; // highlight path / ต้องการให้เห็นเส้นทาง
+      cur = cur.right; // keep going right
+    }
+    cur.state = 'found'; // highlight the maximum / ไฮไลท์ค่าสูงสุด
+    return cur.val; // return maximum value
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// BST Canvas and UI Operations / การดำเนินการ BST บน Canvas
+// ─────────────────────────────────────────────────────────────
+
+// สร้าง object BST ใหม่ / create new BST instance
+const bst = new BST();
+
+// ดึง canvas element จาก HTML / get canvas element from HTML
+const bstCanvas = document.getElementById('bst-canvas');
+const bstCtx = bstCanvas.getContext('2d'); // ดึง 2D context สำหรับวาดรูป / get 2D drawing context
+
+/**
+ * resizeCanvas(canvas) - ปรับขนาด canvas ให้เหมาะสม
+ * Resizes canvas to fit its parent container
+ */
+function resizeCanvas(canvas) {
+  const rect = canvas.parentElement.getBoundingClientRect(); // หาขนาดของ parent container / get parent size
+  canvas.width = rect.width || 900; // ตั้ง width canvas ตามธรรมชาติ หรือ 900 as default / set width
+  canvas.height = 480; // ตั้งความสูง fixed 480px / set height to 480px
+}
+
+// เรียก resize ครั้งแรก / call resize on first load
+resizeCanvas(bstCanvas);
+// เรียก resize ทุกครั้งหน้าต่างถูก resize / resize canvas when window resizes
+window.addEventListener('resize', () => { resizeCanvas(bstCanvas); drawBST(); });
+
+/**
+ * setMsg(id, text, type) - แสดงข้อความสถานะ
+ * Displays status message with appropriate styling
+ */
+function setMsg(id, text, type) {
+  const el = document.getElementById(id); // หา element ที่ต้อง / get message element
+  el.textContent = text; // ใส่ข้อความ / set message text
+  // ตั้ง class ตามประเภท (ok/err/info) / set class based on type
+  el.className = type === 'ok' ? 'msg-ok' : type === 'err' ? 'msg-err' : 'msg-info';
+}
+
+/**
+ * bstInsert() - เพิ่มค่าเดียวจาก input field
+ * Inserts single value from input into BST
+ */
+function bstInsert() {
+  const val = parseInt(document.getElementById('bst-val').value); // ดึงค่าจาก input / get value from input
+  if (isNaN(val)) return setMsg('bst-msg', 'กรุณาใส่ตัวเลข', 'err'); // ตรวจสอบว่าเป็นตัวเลข / validate is number
+  
+  bst.clearStates(); // ล้างสีเดิม / clear old highlighting
+  const ok = bst.insert(val); // ลองใส่ค่า / attempt insertion
+  
+  if (ok) { // ถ้าสำเร็จ / if insertion succeeded
+    // ไฮไลท์ node ที่เพิ่งใส่เข้า
+    let cur = bst.root; // เดินจากค่า root / start from root
+    while (cur) { // loop หาค่าที่เพิ่มเข้ามา / loop to find new node
+      if (cur.val === val) { cur.state = 'found'; break; } // ถ้าเจอให้ highlight / highlight when found
+      cur = val < cur.val ? cur.left : cur.right; // ย้ายตามทาง / navigate accordingly
+    }
+    setMsg('bst-msg', `✓ Insert ${val} สำเร็จ`, 'ok'); // แสดงข้อความสำเร็จ / show success
+  } else { // ถ้าล้มเหลว (ค่าซ้ำ) / if insertion failed (duplicate)
+    setMsg('bst-msg', `✗ ${val} มีอยู่แล้วใน tree`, 'err'); // แสดงเรอร์ / show error
+  }
+  
+  drawBST(); // วาด tree ใหม่ / redraw tree
+  updateTraversal(); // อัพเดต traversal results / update traversal display
+}
+
+/**
+ * bstInsertMulti() - เพิ่มหลายค่าพร้อมกัน
+ * Inserts multiple comma-separated values
+ */
+function bstInsertMulti() {
+  // แยกค่าจาก input โดยใช้ comma และ map เป็นตัวเลข / split by comma and parse as numbers
+  const vals = document.getElementById('bst-multi').value
+    .split(',') // แยกด้วย comma / split by comma
+    .map(s => parseInt(s.trim())) // แปลงเป็นตัวเลข / convert to integers
+    .filter(n => !isNaN(n)); // ตัดค่าที่ไม่ใช่ตัวเลข / remove invalid numbers
+  
+  if (!vals.length) return setMsg('bst-msg', 'ใส่ตัวเลขคั่นด้วยจุลภาค', 'err'); // ตรวจสอบว่ามีค่า / validate input
+  
+  bst.clearStates(); // ล้างสีเดิม / clear highlighting
+  vals.forEach(v => bst.insert(v)); // ใส่ค่าทั้งหมด / insert all values
+  setMsg('bst-msg', `✓ Insert [${vals.join(', ')}] สำเร็จ`, 'ok'); // แสดงข้อความสำเร็จ / show success
+  
+  drawBST(); // วาด tree / redraw tree
+  updateTraversal(); // อัพเดต traversal / update traversal
+}
+
+/**
+ * bstSearch() - ค้นหาค่าในต้นไม้
+ * Searches for a value in BST
+ */
+function bstSearch() {
+  const val = parseInt(document.getElementById('bst-val').value); // ดึงค่าจาก input / get search value
+  if (isNaN(val)) return setMsg('bst-msg', 'กรุณาใส่ตัวเลข', 'err'); // ตรวจสอบ / validate
+  
+  const result = bst.search(val); // เรียก search method / call search
+  
+  if (result.found) { // ถ้าเจอ / if found
+    setMsg('bst-msg', `🔍 พบ ${val} ใน tree`, 'ok'); // แสดงข้อความพบ / show found message
+  } else { // ถ้าไม่เจอ / if not found
+    setMsg('bst-msg', `✗ ไม่พบ ${val} ใน tree`, 'err'); // แสดงข้อความไม่พบ / show not found
+  }
+  
+  drawBST(); // วาด tree พร้อมเส้นทาง / redraw with path highlighted
+}
+
+/**
+ * bstDelete() - ลบค่าจากต้นไม้
+ * Deletes a value from BST
+ */
+function bstDelete() {
+  const val = parseInt(document.getElementById('bst-val').value); // ดึงค่า / get value
+  if (isNaN(val)) return setMsg('bst-msg', 'กรุณาใส่ตัวเลข', 'err'); // ตรวจสอบ / validate
+  
+  bst.clearStates(); // ล้างสีเดิม / clear highlighting
+  const ok = bst.delete(val); // เรียก delete method / call delete
+  
+  if (ok) { // ถ้าสำเร็จ / if deleted successfully
+    setMsg('bst-msg', `🗑 ลบ ${val} สำเร็จ`, 'ok'); // แสดงข้อความลบสำเร็จ / show success
+  } else { // ถ้าล้มเหลว / if deletion failed
+    setMsg('bst-msg', `✗ ไม่พบ ${val} ใน tree`, 'err'); // แสดงข้อความไม่พบ / show not found
+  }
+  
+  drawBST(); // วาด tree / redraw tree
+  updateTraversal(); // อัพเดต traversal / update traversal
+}
+
+/**
+ * bstFindMin() - หาค่าต่ำสุดในต้นไม้
+ * Finds and highlights minimum value
+ */
+function bstFindMin() {
+  if (!bst.root) return setMsg('bst-msg', '✗ Tree ว่างเปล่า', 'err'); // ตรวจสอบ tree ว่าง / check if tree empty
+  const minVal = bst.findMin(); // เรียก findMin method / call findMin
+  setMsg('bst-msg', `🔍 ค่าต่ำสุด: ${minVal}`, 'ok'); // แสดงค่าต่ำสุด / show minimum value
+  drawBST(); // วาด tree / redraw tree
+}
+
+/**
+ * bstFindMax() - หาค่าสูงสุดในต้นไม้
+ * Finds and highlights maximum value
+ */
+function bstFindMax() {
+  if (!bst.root) return setMsg('bst-msg', '✗ Tree ว่างเปล่า', 'err'); // ตรวจสอบ tree ว่าง / check if empty
+  const maxVal = bst.findMax(); // เรียก findMax method / call findMax
+  setMsg('bst-msg', `🔍 ค่าสูงสุด: ${maxVal}`, 'ok'); // แสดงค่าสูงสุด / show maximum
+  drawBST(); // วาด tree / redraw tree
+}
+
+/**
+ * bstClearHighlight() - ล้างสีของ tree
+ * Clears all color highlighting
+ */
+function bstClearHighlight() { 
+  bst.clearStates(); // ล้างสีทั้งหมด / clear all states
+  drawBST(); // วาด tree again / redraw
+  setMsg('bst-msg', '', ''); // ล้างข้อความ / clear message
+}
+
+/**
+ * bstClearAll() - ลบ tree ทั้งหมด
+ * Clears entire tree
+ */
+function bstClearAll() { 
+  bst.root = null; // ล้าง root / clear root
+  drawBST(); // วาด / redraw
+  updateTraversal(); // อัพเดต traversal / update traversal
+  setMsg('bst-msg', 'ล้าง tree แล้ว', 'info'); // แสดงข้อความ / show message
+}
+
+/**
+ * bstSample() - โหลด sample tree สำเร็จการทำงาน
+ * Loads pre-built sample tree for testing
+ */
+function bstSample() {
+  bst.root = null; // เริ่ม tree ใหม่ / start fresh
+  // ใส่ค่า sample values / insert sample values
+  [55, 35, 70, 20, 40, 60, 90].forEach(v => bst.insert(v));
+  setMsg('bst-msg', 'โหลด Sample Tree แล้ว', 'info'); // แสดงข้อความ / show message
+  drawBST(); // วาด tree / redraw
+  updateTraversal(); // อัพเดต / update
+}
+
+/**
+ * updateTraversal() - อัพเดตผลลัพธ์ traversal
+ * Updates inorder, preorder, postorder displays
+ */
+function updateTraversal() {
+  // แสดง inorder traversal / display inorder result
+  document.getElementById('bst-inorder').textContent = bst.inorder().join(' → ') || '—';
+  // แสดง preorder traversal / display preorder result
+  document.getElementById('bst-preorder').textContent = bst.preorder().join(' → ') || '—';
+  // แสดง postorder traversal / display postorder result
+  document.getElementById('bst-postorder').textContent = bst.postorder().join(' → ') || '—';
+}
+
+// ───────── การวาด BST บน Canvas ─────────
+/**
+ * computePositions(node, depth, left, right, positions) - คำนวณตำแหน่งของแต่ละ node
+ * Recursively calculates positions for all nodes in BST
+ */
+function computePositions(node, depth, left, right, positions) {
+  if (!node) return; // base case: return if null
+  const x = (left + right) / 2; // คำนวณ x-coordinate ที่ตรงกลาง / calculate middle x position
+  positions.set(node, { x, y: depth }); // เก็บตำแหน่ง / store position with depth
+  computePositions(node.left, depth + 1, left, x, positions); // recursively left subtree with increased depth
+  computePositions(node.right, depth + 1, x, right, positions); // recursively right subtree with increased depth
+}
+
+/**
+ * drawBST() - วาด Binary Search Tree ลงบน canvas
+ * Draws the complete BST visualization
+ */
+function drawBST() {
+  const ctx = bstCtx; // ดึง 2D context / get drawing context
+  const W = bstCanvas.width; // ดึงความกว้าง canvas / get canvas width
+  const H = bstCanvas.height; // ดึงความสูง canvas / get canvas height
+  
+  ctx.clearRect(0, 0, W, H); // ล้าง canvas เก่า / clear canvas
+
+  // ถ้า tree ว่างให้แสดงข้อความ / if tree is empty show message
+  if (!bst.root) {
+    ctx.fillStyle = '#9ca3af'; // ตั้งสีข้อความ / set text color
+    ctx.font = "16px 'Sarabun', sans-serif"; // ตั้งฟอนต์ / set font
+    ctx.textAlign = 'center'; // จัดกึ่งกลาง / center align
+    ctx.fillText('Empty tree — insert nodes to begin', W / 2, H / 2); // วาดข้อความ / draw message
+    return; // จบฟังชัน / exit function
+  }
+
+  // คำนวณตำแหน่งทั้งหมด / calculate all node positions
+  const positions = new Map();
+  computePositions(bst.root, 0, 0, 1, positions);
+
+  // ตั้งค่า rendering parameters / set rendering constants
+  const PAD = 60; // padding ข้างๆ / side padding
+  const VGAP = 80; // ระยะห่างแนวตั้ง / vertical gap between levels
+  const R = 28; // รัศมี node / radius of node circle
+
+  // หา min และ max x สำหรับ scaling / find x range for scaling
+  const xs = [...positions.values()].map(p => p.x);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  // คำนวณ scale factor / calculate scale factor
+  const scaleX = maxX === minX ? 1 : (W - PAD * 2) / (maxX - minX);
+
+  /**
+   * px(node) - convert logical position to canvas pixel position
+   * แปลงตำแหน่งเชิงตรรกะไปยังพิกเซล canvas
+   */
+  function px(node) {
+    const p = positions.get(node); // ดึงตำแหน่งเชิงตรรกะ / get logical position
+    return { 
+      x: PAD + (p.x - minX) * scaleX, // scale and offset x / scale x with padding
+      y: 60 + p.y * VGAP // scale y with gap and offset
+    };
+  }
+
+  /**
+   * drawEdges(node) - วาดเส้นเชื่อมต่อจาก node ไปยัง children
+   * Recursively draws edges from parent to children
+   */
+  function drawEdges(node) {
+    if (!node) return; // base case
+    const { x, y } = px(node); // ดึงตำแหน่ง parent / get parent position
+    
+    // วาดเส้นไปทำง left / draw left edge if exists
+    if (node.left) {
+      const lp = px(node.left); // ดึงตำแหน่ง left child / get left child position
+      ctx.beginPath(); // เริ่มวาด path / start drawing
+      ctx.moveTo(x, y); // ตั้งจุดเริ่มต้น / start point
+      ctx.lineTo(lp.x, lp.y); // วาดเส้นไปยัง left child / draw line
+      ctx.strokeStyle = '#d1d5db'; // ตั้งสีเส้น / set line color
+      ctx.lineWidth = 2.5; // ตั้งความหนา / set line width
+      ctx.stroke(); // วาด / draw
+      drawEdges(node.left); // recursively draw left subtree / วาดเส้นของ left subtree
+    }
+    
+    // วาดเส้นไปทาง right / draw right edge if exists
+    if (node.right) {
+      const rp = px(node.right); // ดึงตำแหน่ง right child / get right child position
+      ctx.beginPath(); // เริ่มวาด / start path
+      ctx.moveTo(x, y); // ตั้งจุดเริ่มต้น / start point
+      ctx.lineTo(rp.x, rp.y); // วาดเส้น / draw line
+      ctx.strokeStyle = '#d1d5db'; // ตั้งสี / set color
+      ctx.lineWidth = 2.5; // ตั้งความหนา / set width
+      ctx.stroke(); // วาด / draw
+      drawEdges(node.right); // recursively right / วาดเส้นของ right subtree
+    }
+  }
+
+  /**
+   * drawNodes(node) - วาด node circles และปล่อย text
+   * Recursively draws all nodes with appropriate colors and labels
+   */
+  function drawNodes(node) {
+    if (!node) return; // base case
+    // recursively draw left first, then right, then current node (ensures proper layering)
+    drawNodes(node.left); // วาด left subtree ก่อน / draw left subtree first
+    drawNodes(node.right); // วาด right subtree / draw right subtree
+    
+    const { x, y } = px(node); // ดึงตำแหน่ง / get position
+    const s = node.state; // ดึงสถานะ / get node state
+    
+    // ตั้งสีตามสถานะ / set colors based on state
+    let fill = '#dbeafe'; // default fill / สีเติมปกติ
+    let stroke = '#3b82f6'; // default border / สีขอบปกติ
+    let textColor = '#1f2937'; // default text / สีข้อความปกติ
+    
+    // เปลี่ยนสีตามสถานะ / change colors based on state
+    if (s === 'found') { 
+      fill = '#dcfce7'; // green fill / สีเขียว
+      stroke = '#10b981'; // green border / ขอบเขียว
+    }
+    else if (s === 'searching') { 
+      fill = '#fef3c7'; // yellow fill / สีเหลือง
+      stroke = '#f59e0b'; // orange border / ขอบส้ม
+      textColor = '#78350f'; // darker text / ข้อความเข้มขึ้น
+    }
+    else if (s === 'deleted') { 
+      fill = '#fee2e2'; // red fill / สีแดง
+      stroke = '#ef4444'; // red border / ขอบแดง
+    }
+
+    // วาด shadow / draw shadow for depth
+    ctx.beginPath();
+    ctx.arc(x + 2, y + 3, R, 0, Math.PI * 2); // วาดวงกลม shadow / create shadow circle
+    ctx.fillStyle = 'rgba(0,0,0,0.08)'; // ตั้งสี shadow / shadow color
+    ctx.fill(); // เติม / fill
+
+    // วาด node circle / draw node background circle
+    ctx.beginPath();
+    ctx.arc(x, y, R, 0, Math.PI * 2); // วาดวงกลม / create circle
+    ctx.fillStyle = fill; // ตั้งสีเติม / set fill color
+    ctx.fill(); // เติม / fill
+    ctx.strokeStyle = stroke; // ตั้งสีขอบ / set border color
+    ctx.lineWidth = 3; // ตั้งความหนา / set width
+    ctx.stroke(); // วาด / draw
+
+    // วาด text ค่าของ node / draw node value text
+    ctx.fillStyle = textColor; // ตั้งสีข้อความ / set text color
+    ctx.font = "bold 16px 'JetBrains Mono', monospace"; // ตั้งฟอนต์ monospace / set bold font
+    ctx.textAlign = 'center'; // จัดกึ่งกลาง / center align
+    ctx.textBaseline = 'middle'; // จัดกึ่งกลางแนวตั้ง / middle align
+    ctx.fillText(node.val, x, y); // วาดค่า / draw value
+  }
+
+  // วาดเส้นเชื่อมต่อก่อน / draw edges first (so they appear behind nodes)
+  drawEdges(bst.root);
+  // วาด node หลังจากนั้น / then draw nodes on top
+  drawNodes(bst.root);
+}
+
+// วาด tree เพียงแรก / draw tree on initial load
+drawBST();
+
+// ═══════════════════════════════════════════════════════════════
+//  EXPRESSION TREE IMPLEMENTATION / ต้นไม้นิพจน์
+// ═══════════════════════════════════════════════════════════════
+
+// ดึง canvas element สำหรับ expression tree / get canvas for expression tree
+const exprCanvas = document.getElementById('expr-canvas');
+const exprCtx = exprCanvas.getContext('2d'); // ดึง 2D context / get 2D context
+
+// ปรับขนาด canvas / resize canvas
+resizeCanvas(exprCanvas);
+// resize canvas เมื่อหน้าต่างเปลี่ยนขนาด / resize when window changes
+window.addEventListener('resize', () => { resizeCanvas(exprCanvas); drawExprTree(exprRoot); });
+
+// ตัวแปรเก็บ root ของ expression tree / variable to store expression tree root
+let exprRoot = null;
+
+/**
+ * ExprNode Class - ตัวแทนของ node ในต้นไม้นิพจน์
+ * Represents a node in the expression tree
+ */
+class ExprNode { 
+  // คอนสตรัคเตอร์ / constructor
+  constructor(val) { 
+    this.val = val; // ค่าของ node (operator หรือ operand) / node value (operator or number/variable)
+    this.left = null; // left child node
+    this.right = null; // right child node
+  }
+}
+
+/**
+ * isOperator(c) - ตรวจสอบว่าเป็นตัวดำเนินการ
+ * Checks if character is an operator
+ */
+function isOperator(c) { 
+  // return true ถ้า c เป็นตัวดำเนินการ / return true if operator
+  return ['+','-','*','/','%','^'].includes(c);
+}
+
+/**
+ * precedence(op) - หาค่ประจำของตัวดำเนินการ
+ * Returns operator precedence for order of operations
+ */
+function precedence(op) {
+  if (op === '+' || op === '-') return 1; // ท่าต่ำสุด / lowest precedence
+  if (op === '*' || op === '/' || op === '%') return 2; // ท่าสูงกว่า / higher precedence
+  if (op === '^') return 3; // ท่าสูงสุด / highest precedence
+  return 0; // ไม่เป็นตัวดำเนินการ / not an operator
+}
+
+/**
+ * tokenize(expr) - แปลง string นิพจน์เป็น array ของ token
+ * Converts infix expression string into array of tokens
+ */
+function tokenize(expr) {
+  const tokens = []; // array เก็บ token / array to store tokens
+  let i = 0; // index ตัวชี้ / character pointer
+  
+  while (i < expr.length) { // loop ผ่านทั้ง expression / loop through expression
+    if (expr[i] === ' ') { // ถ้าเป็นช่องว่าง / if space
+      i++; // ข้าม / skip
+      continue;
+    }
+    
+    // ถ้าเป็นตัวเลขหรือจุดทศนิยม / if digit or decimal point
+    if (/\d/.test(expr[i]) || (expr[i] === '.' && /\d/.test(expr[i+1]))) {
+      let num = ''; // เก็บเลข / accumulate number
+      while (i < expr.length && (/\d/.test(expr[i]) || expr[i] === '.')) { // loop ตราบเท่าที่เป็นตัวเลข / while digits
+        num += expr[i++]; // เพิ่มเลข / add digit
+      }
+      tokens.push(num); // เพิ่มเลขเข้า tokens / push number to array
+    } 
+    // ตรวจสอบหัวข้อที่เป็นความ่าว / check for negative number or variable prefix
+    else if ((expr[i] === '-' || /[A-Za-zก-ฮ]/.test(expr[i])) && 
+             (i === 0 || isOperator(expr[i-1]) || expr[i-1] === '(')) {
+      // นี่คือการจัดการหมายเลขลบ / this handles negative numbers
+      let token = ''; // เก็บ token / accumulate token
+      if (expr[i] === '-') { // ถ้าเป็นลบ / if minus sign
+        token += expr[i++]; // เพิ่มลบ / add minus
+      }
+      // อ่านตัวอักษร / read alphanumeric
+      while (i < expr.length && /[A-Za-zก-ฮ0-9]/.test(expr[i])) { // ตราบเท่าที่เป็น alphanumeric / while letters/numbers
+        token += expr[i++]; // เพิ่มเข้า token / add character
+      }
+      if (token) tokens.push(token); // ถ้ามี token ให้ push / if token exists, push
+    }
+    // ตรวจสอบตัวแปร (A-Z, a-z, ก-ฮ) / check for variables
+    else if (/[A-Za-zก-ฮ]/.test(expr[i])) {
+      let varName = ''; // เก็บชื่อตัวแปร / accumulate variable name
+      while (i < expr.length && /[A-Za-zก-ฮ0-9]/.test(expr[i])) { // ตราบเท่าที่เป็น alphanumeric / while letters/numbers
+        varName += expr[i++]; // เพิ่มตัวอักษร / add character
+      }
+      tokens.push(varName); // push ตัวแปร / push variable
+    }
+    // ตัวอักษรอื่น ๆ (ตัวดำเนินการ วงเล็บ) / other characters (operators, parentheses)
+    else {
+      tokens.push(expr[i++]); // push character ทีละตัว / push single character
+    }
+  }
+  return tokens; // return array ของ tokens / return token array
+}
+
+/**
+ * infixToPostfix(tokens) - แปลง infix notation เป็น postfix
+ * Converts infix tokens to postfix using shunting-yard algorithm
+ */
+function infixToPostfix(tokens) {
+  const out = []; // output array / array เอาท์พุต
+  const stack = []; // operator stack / stack สำหรับตัวดำเนินการ
+  
+  for (const t of tokens) { // for each token / สำหรับแต่ละ token
+    // ถ้าเป็นตัวเลขหรือตัวแปร / if operand (number or variable)
+    if (!isNaN(parseFloat(t)) && isFinite(t) || /^[A-Za-zก-ฮ]+$/.test(t) || (t.startsWith('-') && !isNaN(parseFloat(t)))) {
+      out.push(t); // เพิ่มตรงไป output / add to output
+    } 
+    // ถ้าเป็นตัวดำเนินการ / if operator
+    else if (isOperator(t)) {
+      // ขับโอเทเรเตอร์โดยกำลังสูงขึ้นจาก stack / pop operators with higher precedence
+      while (stack.length && isOperator(stack[stack.length-1]) &&
+             (precedence(stack[stack.length-1]) >= precedence(t) && t !== '^')) { // ตรวจสอบความสำคัญ / check precedence
+        out.push(stack.pop()); // ขับออกจาก stack / pop operator
+      }
+      stack.push(t); // ใส่ตัวดำเนินการเข้า stack / push current operator
+    } 
+    // ถ้าเป็นวงเล็บเปิด / if open parenthesis
+    else if (t === '(') {
+      stack.push(t); // ใส่เข้า stack / push to stack
+    } 
+    // ถ้าเป็นวงเล็บปิด / if close parenthesis
+    else if (t === ')') {
+      // ขับทั้งหมดจนถึงวงเล็บเปิด / pop until open parenthesis
+      while (stack.length && stack[stack.length-1] !== '(') { // ตราบเท่าที่ไม่ใช่ ( / while not (
+        out.push(stack.pop()); // ขับออก / pop
+      }
+      stack.pop(); // ขับวงเล็บเปิด / pop open parenthesis
+    }
+  }
+  
+  // ขับตัวดำเนินการทั้งหมดที่เหลือ / pop all remaining operators
+  while (stack.length) out.push(stack.pop());
+  return out; // return postfix tokens / return ผลลัพธ์
+}
+
+/**
+ * postfixToTree(tokens) - แปลง postfix tokens เป็น expression tree
+ * Builds expression tree from postfix notation
+ */
+function postfixToTree(tokens) {
+  const stack = []; // stack สำหรับ nodes / stack for nodes
+  
+  for (const t of tokens) { // for each token
+    const node = new ExprNode(t); // สร้าง node ใหม่ / create new node
+    
+    // ถ้าเป็นตัวดำเนินการ / if operator
+    if (isOperator(t)) {
+      // ต้องการ 2 operand (right แล้ว left) / need 2 children
+      if (stack.length < 2) return null; // ไม่พอ operand / not enough operands
+      node.right = stack.pop(); // pop right operand / ขับออก operand ขวา
+      node.left = stack.pop(); // pop left operand / ขับออก operand ซ้าย
+    }
+    
+    stack.push(node); // ใส่ node เข้า stack / push node
+  }
+  
+  // ต้องเหลือ node เดียว / should have 1 node left (root)
+  return stack.length === 1 ? stack[0] : null;
+}
+
+/**
+ * prefixToTree(tokens) - แปลง prefix tokens เป็น expression tree
+ * Builds tree from prefix notation (reads left to right, builds recursively)
+ */
+function prefixToTree(tokens) {
+  let i = 0; // index pointer / ตัวชี้
+  
+  /**
+   * build() - recursive function สำหรับสร้างต้นไม้
+   * Recursively builds tree from prefix tokens
+   */
+  function build() {
+    if (i >= tokens.length) return null; // out of tokens / หมด tokens
+    const t = tokens[i++]; // ดึง token ปัจจุบัน / get current token
+    const node = new ExprNode(t); // สร้าง node / create node
+    
+    // ถ้าเป็นตัวดำเนินการต้อง build left แล้ว right / if operator, recursively build children
+    if (isOperator(t)) {
+      node.left = build(); // build left subtree / สร้างต้นไม้ซ้าย
+      node.right = build(); // build right subtree / สร้างต้นไม้ขวา
+    }
+    
+    return node; // return node that was built / return node
+  }
+  
+  return build(); // start recursion / เริ่มต้น recursion
+}
+
+/**
+ * treeInorder(node, res) - Traversal: Left → Node → Right
+ * ได้นิพจน์ infix ออกมา / extracts infix expression with parentheses
+ */
+function treeInorder(node, res = []) {
+  if (!node) return res; // base case
+  
+  // เพิ่มวงเล็บเปิดก่อน left child / add opening parenthesis
+  if (node.left) res.push('(');
+  
+  treeInorder(node.left, res); // traversal left / traverse left
+  res.push(node.val); // inorder: node ท้อง / add current node
+  treeInorder(node.right, res); // traversal right / traverse right
+  
+  // เพิ่มวงเล็บปิดหลัง right child / add closing parenthesis
+  if (node.right) res.push(')');
+  
+  return res; // return result
+}
+
+/**
+ * treePreorder(node, res) - Traversal: Node → Left → Right
+ * ได้นิพจน์ prefix / extracts prefix expression
+ */
+function treePreorder(node, res = []) {
+  if (!node) return res; // base case
+  res.push(node.val); // preorder: node ก่อน / add current node first
+  treePreorder(node.left, res); // traversal left / traverse left
+  treePreorder(node.right, res); // traversal right / traverse right
+  return res; // return result
+}
+
+/**
+ * treePostorder(node, res) - Traversal: Left → Right → Node
+ * ได้นิพจน์ postfix / extracts postfix expression
+ */
+function treePostorder(node, res = []) {
+  if (!node) return res; // base case
+  treePostorder(node.left, res); // traversal left ก่อน / traverse left first
+  treePostorder(node.right, res); // traversal right / traverse right
+  res.push(node.val); // postorder: node หลังสุด / add current node last
+  return res; // return result
+}
+
+/**
+ * evalTree(node) - คำนวณค่าของ expression tree
+ * Recursively evaluates expression tree and returns result
+ */
+function evalTree(node) {
+  if (!node) return 0; // base case: return 0
+  
+  // ถ้าไม่ใช่ operator ให้ return ค่าตัวเลข / if not operator, return parsed number
+  if (!isOperator(node.val)) return parseFloat(node.val);
+  
+  // คำนวณ left และ right recursively / recursively evaluate left and right
+  const l = evalTree(node.left); // ประเมิน left subtree / evaluate left
+  const r = evalTree(node.right); // ประเมิน right subtree / evaluate right
+  
+  // ทำการดำเนินการตามตัวดำเนินการ / perform operation based on operator
+  if (node.val === '+') return l + r; // บวก / addition
+  if (node.val === '-') return l - r; // ลบ / subtraction
+  if (node.val === '*') return l * r; // คูณ / multiplication
+  if (node.val === '/') return r !== 0 ? l / r : NaN; // หาร (ตรวจสอบหาร0) / division
+  if (node.val === '^') return Math.pow(l, r); // ยกกำลัง / exponentiation
+  if (node.val === '%') return l % r; // modulo / modulo
+}
+
+/**
+ * buildExprTree() - สร้าง expression tree จาก input
+ * Builds expression tree from user input and displays it
+ */
+function buildExprTree() {
+  const raw = document.getElementById('expr-input').value.trim(); // ดึง input / get input value
+  const type = document.getElementById('expr-type').value; // ดึงประเภท (infix/prefix/postfix) / get type
+  
+  // ตรวจสอบ input ว่าง / validate input not empty
+  if (!raw) return setMsg('expr-msg', 'กรุณาใส่ expression', 'err');
+
+  let root = null; // ตัวแปรเก็บ root ที่สร้าง / variable for tree root
+  
+  try { // wrap in try-catch เพื่อจัดการ error / handle potential errors
+    if (type === 'infix') { // ถ้า infix
+      const tokens = tokenize(raw); // แปลงเป็น tokens / tokenize expression
+      const pf = infixToPostfix(tokens); // แปลงเป็น postfix / convert to postfix
+      root = postfixToTree(pf); // สร้าง tree จาก postfix / build tree
+    } else if (type === 'postfix') { // ถ้า postfix
+      const tokens = raw.split(/\s+/).filter(Boolean); // แยก tokens / split by whitespace
+      root = postfixToTree(tokens); // สร้าง tree / build tree directly
+    } else { // ถ้า prefix
+      const tokens = raw.split(/\s+/).filter(Boolean); // แยก tokens / split by whitespace
+      root = prefixToTree(tokens); // สร้าง tree / build tree directly
+    }
+  } catch(e) { // ถ้ามี error / on error
+    root = null; // ตั้ง root เป็น null / set root to null
+  }
+
+  // ตรวจสอบว่าสร้าง tree สำเร็จ / validate tree was created
+  if (!root) return setMsg('expr-msg', '✗ Expression ไม่ถูกต้อง', 'err');
+
+  // เก็บ root เพื่อใช้หลัง / store root globally
+  exprRoot = root;
+  
+  // แสดงข้อความสำเร็จ / show success message
+  setMsg('expr-msg', '✓ สร้าง Expression Tree สำเร็จ', 'ok');
+
+  // ดึง traversal result ทั้งหมด / extract all traversals
+  const infix = treeInorder(root).join(' '); // ดึง infix / get infix result
+  const prefix = treePreorder(root).join(' '); // ดึง prefix / get prefix result
+  const postfix = treePostorder(root).join(' '); // ดึง postfix / get postfix result
+  const val = evalTree(root); // คำนวณค่า / evaluate expression
+
+  // อัพเดต HTML elements พร้อมผลลัพธ์ / update display elements
+  document.getElementById('res-infix').textContent = infix; // แสดง infix / display infix
+  document.getElementById('res-prefix').textContent = prefix; // แสดง prefix / display prefix
+  document.getElementById('res-postfix').textContent = postfix; // แสดง postfix / display postfix
+  // แสดงค่าคำนวณ (ถ้าไม่ใช่ NaN) / display calculated value if not NaN
+  document.getElementById('res-eval').innerHTML = isNaN(val) ? '' : `= <span>${+val.toFixed(6)}</span>`;
+
+  // วาด tree / draw tree visualization
+  drawExprTree(root);
+}
+
+/**
+ * exprSample() - โหลด sample expression สำหรับทดลอง
+ * Loads sample expression for testing
+ */
+function exprSample() {
+  document.getElementById('expr-input').value = '(3+4)*2-1)*C-D'; // กำหนด sample expression
+  document.getElementById('expr-type').value = 'infix'; // ตั้ง type เป็น infix
+  buildExprTree(); // สร้าง tree / build tree
+}
+
+/**
+ * exprClear() - ล้าง expression tree ทั้งหมด
+ * Clears expression tree and all displays
+ */
+function exprClear() {
+  exprRoot = null; // ล้าง root / clear root
+  document.getElementById('expr-input').value = ''; // ล้าง input / clear input
+  // ล้างผลลัพธ์ทั้งหมด / clear all results
+  document.getElementById('res-infix').textContent = '—';
+  document.getElementById('res-prefix').textContent = '—';
+  document.getElementById('res-postfix').textContent = '—';
+  document.getElementById('res-eval').innerHTML = '';
+  setMsg('expr-msg', '', ''); // ล้างข้อความ / clear message
+  drawExprTree(null); // วาด canvas ว่าง / draw empty canvas
+}
+
+// ───────── การวาด Expression Tree ─────────
+/**
+ * computeExprPos(node, depth, left, right, positions) - คำนวณตำแหน่ง node
+ * Calculates positions for all nodes in expression tree
+ */
+function computeExprPos(node, depth, left, right, positions) {
+  if (!node) return; // base case: return if null
+  const x = (left + right) / 2; // คำนวณ x กึ่งกลาง / calculate middle x
+  positions.set(node, { x, y: depth }); // เก็บตำแหน่ง / store position
+  computeExprPos(node.left, depth + 1, left, x, positions); // recursively left / ซ้าย
+  computeExprPos(node.right, depth + 1, x, right, positions); // recursively right / ขวา
+}
+
+/**
+ * drawExprTree(root) - วาด expression tree บน canvas
+ * Draws complete expression tree visualization
+ */
+function drawExprTree(root) {
+  const ctx = exprCtx; // ดึง context / get context
+  const W = exprCanvas.width; // ดึงความกว้าง / get width
+  const H = exprCanvas.height; // ดึงความสูง / get height
+  
+  ctx.clearRect(0, 0, W, H); // ล้าง canvas / clear canvas
+
+  // ถ้า root ว่าง แสดงข้อความ / if root null show message
+  if (!root) {
+    ctx.fillStyle = '#9ca3af'; // ตั้งสีข้อความ / set text color
+    ctx.font = "16px 'Sarabun', sans-serif"; // ตั้งฟอนต์ / set font
+    ctx.textAlign = 'center'; // จัดกึ่งกลาง / center align
+    ctx.fillText('ใส่ expression แล้วกด BUILD TREE', W / 2, H / 2); // วาดข้อความ / draw text
+    return; // จบ / exit
+  }
+
+  // คำนวณตำแหน่งทั้งหมด / calculate all positions
+  const positions = new Map();
+  computeExprPos(root, 0, 0, 1, positions);
+
+  // ตั้งค่า rendering parameters / set rendering constants
+  const PAD = 60; // padding / ระยะขอบ
+  const VGAP = 80; // vertical gap / ระยะห่างแนวตั้ง
+  const R = 28; // radius / รัศมี node
+
+  // หา min และ max x / find x range for scaling
+  const xs = [...positions.values()].map(p => p.x);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  // คำนวณ scale factor / calculate scale factor
+  const scaleX = maxX === minX ? 1 : (W - PAD * 2) / (maxX - minX);
+
+  /**
+   * px(node) - แปลงตำแหน่งเชิงตรรกะ to pixel / convert logical to pixel position
+   */
+  function px(node) {
+    const p = positions.get(node); // ดึงตำแหน่งเชิงตรรกะ / get logical position
+    return { 
+      x: PAD + (p.x - minX) * scaleX, // scale x / scale x with offset
+      y: 60 + p.y * VGAP // scale y / scale y
+    };
+  }
+
+  /**
+   * drawEdges(node) - วาดเส้นจาก node ไปยัง children
+   * Recursively draws edges from nodes to children
+   */
+  function drawEdges(node) {
+    if (!node) return; // base case
+    const { x, y } = px(node); // ดึงตำแหน่ง / get position
+    
+    // วาดเส้นไปยัง left และ right children / draw both children edges
+    [node.left, node.right].forEach(child => { // for each child
+      if (child) { // ถ้ามี child / if child exists
+        const cp = px(child); // ดึงตำแหน่ง child / get child position
+        ctx.beginPath(); // เริ่มวาด / start drawing
+        ctx.moveTo(x, y); // จุดเริ่มต้น / start point
+        ctx.lineTo(cp.x, cp.y); // วาดเส้น / draw line
+        ctx.strokeStyle = '#d1d5db'; // ตั้งสี / set color
+        ctx.lineWidth = 2.5; // ตั้งความหนา / set width
+        ctx.stroke(); // วาด / draw
+        drawEdges(child); // recursively วาดเส้นของ child / recursively draw child edges
+      }
+    });
+  }
+
+  /**
+   * drawNodes(node) - วาด node circles และ values
+   * Recursively draws all nodes with proper coloring
+   */
+  function drawNodes(node) {
+    if (!node) return; // base case
+    // วาด left แล้ว right แล้ว current (ensures proper layering)
+    drawNodes(node.left); // วาด left / draw left first
+    drawNodes(node.right); // วาด right / draw right
+    
+    const { x, y } = px(node); // ดึงตำแหน่ง / get position
+    const isOp = isOperator(node.val); // ตรวจสอบ operator หรือ operand / check if operator
+
+    // วาด shadow สำหรับความลึก / draw shadow for depth
+    ctx.beginPath();
+    ctx.arc(x + 2, y + 3, R, 0, Math.PI * 2); // วาดวงกลม shadow / create shadow circle
+    ctx.fillStyle = 'rgba(0,0,0,0.08)'; // ตั้งสี shadow / shadow color
+    ctx.fill(); // เติม / fill
+
+    // วาด node circle พร้อมสี / draw node with appropriate color
+    if (isOp) { // ถ้าเป็น operator ตั้งสี purple / if operator use purple
+      ctx.beginPath();
+      ctx.arc(x, y, R, 0, Math.PI * 2); // วาดวงกลม / draw circle
+      ctx.fillStyle = '#ede9fe'; // ตั้งสี fill purple // fill purple
+      ctx.fill(); // เติม / fill
+      ctx.strokeStyle = '#8b5cf6'; // ตั้งสี border / border purple
+      ctx.lineWidth = 3; // ตั้งความหนา / set width
+      ctx.stroke(); // วาด / draw
+      ctx.fillStyle = '#6d28d9'; // สี text dark purple / text color
+    } else { // ถ้าเป็น operand ตั้งสี blue / if operand use blue
+      ctx.beginPath();
+      ctx.arc(x, y, R, 0, Math.PI * 2); // วาดวงกลม / draw circle
+      ctx.fillStyle = '#dbeafe'; // ตั้งสี fill blue / fill blue
+      ctx.fill(); // เติม / fill
+      ctx.strokeStyle = '#3b82f6'; // ตั้งสี border / border blue
+      ctx.lineWidth = 3; // ตั้งความหนา / set width
+      ctx.stroke(); // วาด / draw
+      ctx.fillStyle = '#1e40af'; // สี text dark blue / text color
+    }
+
+    // วาด value text / draw node value
+    ctx.font = "bold 16px 'JetBrains Mono', monospace"; // ตั้งฟอนต์ bold monospace / set bold font
+    ctx.textAlign = 'center'; // จัดกึ่งกลาง / center align
+    ctx.textBaseline = 'middle'; // จัดกึ่งกลางแนวตั้ง / middle align
+    ctx.fillText(node.val, x, y); // วาดค่า / draw value
+  }
+
+  // วาดเส้นก่อน / draw edges first (appear behind nodes)
+  drawEdges(root);
+  // วาด nodes หลังจากนั้น / then draw nodes on top
+  drawNodes(root);
+}
+
+// วาด tree เริ่มแรกว่าง / draw empty tree on initial load
+drawExprTree(null);
+
+// ═══════════════════════════════════════════════════════════════
+//  UI INTERACTION HANDLERS / ตัวจัดการการกระทำของผู้ใช้
+// ═══════════════════════════════════════════════════════════════
+
+/**
+ * switchTab(name) - สลับระหว่าง BST และ Expression Tree tabs
+ * Switches between different panels/tabs in the interface
+ */
+function switchTab(name) {
+  // อัพเดต tab buttons ให้เน้น active tab / update tab button styling
+  document.querySelectorAll('.tab').forEach((t, i) => { // loop ทุก tab / loop all tabs
+    // ตั้ง active class ตามชื่อ tab ที่เลือก / set active class based on selected tab
+    t.classList.toggle('active', ['bst','expr'][i] === name);
+  });
+  
+  // แสดง/ซ่อน panels ตามประเภท / show/hide panels based on selected tab
+  document.getElementById('panel-bst').classList.toggle('active', name === 'bst'); // toggle BST panel
+  document.getElementById('panel-expr').classList.toggle('active', name === 'expr'); // toggle Expression panel
+  
+  // redraw canvas เมื่อ tab เปลี่ยน / redraw whenever switching tabs (fixes size issues)
+  if (name === 'bst') { // ถ้า switch เป็น BST tab / if switching to BST
+    resizeCanvas(bstCanvas); // ปรับขนาด canvas BST / resize BST canvas
+    drawBST(); // วาด tree ใหม่ / redraw BST
+  }
+  if (name === 'expr') { // ถ้า switch เป็น Expression tab / if switching to Expression
+    resizeCanvas(exprCanvas); // ปรับขนาด canvas Expression / resize Expression canvas
+    drawExprTree(exprRoot); // วาด tree ใหม่ / redraw Expression tree
+  }
+}
+
+/**
+ * Event Listeners - ตัวฟังเหตุการณ์
+ * Listen for user interactions
+ */
+
+// ฟังเมื่อ user กด Enter key ใน BST value input / listen for Enter key in BST input
+document.getElementById('bst-val').addEventListener('keydown', e => { 
+  if (e.key === 'Enter') bstInsert(); // ถ้ากด Enter เรียก insert / call insert on Enter
+});
+
+// ฟังเมื่อ user กด Enter key ใน multiple values input / listen for Enter in multi input
+document.getElementById('bst-multi').addEventListener('keydown', e => { 
+  if (e.key === 'Enter') bstInsertMulti(); // ถ้ากด Enter เรียก insertMulti / call insertMulti on Enter
+});
+
+// ฟังเมื่อ user กด Enter key ใน expression input / listen for Enter in expression input
+document.getElementById('expr-input').addEventListener('keydown', e => { 
+  if (e.key === 'Enter') buildExprTree(); // ถ้ากด Enter เรียก buildExprTree / call buildExprTree on Enter
+});
+
+</script>
+</body>
+</html>
